@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WhichCard</title>
-<meta name="claude:search" content="A credit card reward optimizer: add the cards you carry to a wallet (it reminds you to activate rotating 5% categories each quarter), then choose a merchant or spending category and see every card ranked by reward value. Card earning rules load from a separate data file with the source and verification date for each card. For travel it compares booking direct with each card's own travel site. Shows the routing pipeline from merchant to MCC code to a unified category, then each issuer's earning and acceptance rules (Chase, Amex, Citi, Capital One, Discover), then the ranking. Black and white layout with a mint result panel, like a payment terminal routing slip. Also known as a best-card-to-use calculator or points maximizer.">
+<meta name="claude:search" content="A credit card reward optimizer: add the cards you carry to a wallet (it reminds you to activate rotating 5% categories each quarter), then choose a merchant or spending category and see every card ranked by reward value. Card earning rules load from a separate data file with the source and verification date for each card. For travel it compares booking direct with each card's own travel site. Shows each issuer's earning and acceptance rules (Chase, Amex, Citi, Capital One, Discover), then the ranking. Black and white layout with a mint result panel, like a payment terminal routing slip. Also known as a best-card-to-use calculator or points maximizer.">
 <meta name="description" content="Pick the cards in your wallet, choose where you're paying, and see which card earns the most. Covers Chase, Amex, Citi, Capital One and Discover.">
 <meta property="og:title" content="WhichCard: which card should you use?">
 <meta property="og:description" content="Pick your cards, choose where you're paying, and see which card earns the most rewards.">
@@ -192,7 +192,6 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
 </style>
  <div id="remind" role="status"></div>
  <section aria-label="Routing pipeline">
-  <div class="flow" id="flow"></div>
   <div class="rules" id="rules"></div>
  </section>
  <section class="win" id="win" aria-live="polite"></section>
@@ -739,11 +738,7 @@ const altTxt=r=>r.same?`Same rate through ${CH[r.same]}`:'';
 function render(){
  const{m,c,rows}=compute();
  const ok=rows.filter(r=>!r.out),best=ok[0];
- $('flow').innerHTML=[
-  ['Merchant',m?m.n:'Any merchant',m?(m.acc?`Accepts ${m.acc.join(', ')} credit only`:'All major networks'):'Category picked directly'],
-  ['Merchant classification',m?`MCC ${m.mcc}`:'—',m?m.md:'No MCC lookup needed'],
-  ['Category',CATS[c.cat],[c.ch?'Compares booking direct vs. each card\u2019s travel site':'',c.cat==='grocery'&&S.online?'Online order':'',c.cat==='dining'&&S.night?'Fri/Sat night':''].filter(Boolean).join(' · ')||'Unified across issuers']
- ].map(([b,v,s])=>`<div class="node"><b>${b}</b><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
  $('rules').innerHTML=Object.entries(ISS).map(([k,v])=>{
   const rs=rows.filter(r=>r.k.iss===k);
   if(!rs.length)return'';
