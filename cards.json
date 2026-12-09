@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "verifiedAt": "2026-12-08",
-  "notes": "Rules are checked in order; the first matching rule sets the rate, otherwise base applies. when.cat / when.channel / when.brand are lists; when.online and when.night must be true in the purchase context. Rotating: mode 'add' adds bonus on top of the matched rate, mode 'total' sets the rate to at least rate. cap is informational (not tracked).",
+  "notes": "Rules are checked in order; the first matching rule sets the rate, otherwise base applies. when.cat / when.channel / when.brand are lists; when.online and when.night must be true in the purchase context. Rotating: mode 'add' adds bonus on top of the matched rate, mode 'total' sets the rate to at least rate. cap is informational (not tracked). benefits: recurring credits; period is month|quarter|half|year|anniversary; match.merchants lists merchant ids, match.cats categories (scope says what qualifies), match.channel limits to that issuer's travel site, match.mcc limits to merchants with those codes (e.g. 5812 sit-down restaurants).",
   "categories": [
     "dining",
     "grocery",
@@ -138,9 +138,123 @@
       ],
       "sources": [
         "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
-        "https://www.chase.com/sapphirereserve/rewardsagreement"
+        "https://www.chase.com/sapphirereserve/rewardsagreement",
+        "https://www.chase.com/sapphire-cards/personal/reserve"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "travel",
+          "name": "Travel credit",
+          "amount": 300,
+          "period": "anniversary",
+          "match": {
+            "cats": [
+              "airline",
+              "hotel",
+              "car",
+              "travel",
+              "transit"
+            ]
+          },
+          "note": "Applied automatically to travel purchases."
+        },
+        {
+          "id": "edit",
+          "name": "The Edit hotel credit",
+          "amount": 500,
+          "period": "year",
+          "match": {
+            "cats": [
+              "hotel"
+            ],
+            "channel": "chase"
+          },
+          "scope": "Prepaid The Edit stays via Chase Travel, 2-night minimum, up to $250 per booking"
+        },
+        {
+          "id": "selecthotels",
+          "name": "Select hotels credit",
+          "amount": 250,
+          "period": "year",
+          "until": "2026-12-31",
+          "match": {
+            "cats": [
+              "hotel"
+            ],
+            "channel": "chase"
+          },
+          "scope": "Prepaid Chase Travel stays at IHG, Montage, Pendry, Omni, Virgin, Minor and others"
+        },
+        {
+          "id": "dining",
+          "name": "Exclusive Tables dining credit",
+          "amount": 150,
+          "period": "half",
+          "match": {
+            "cats": [
+              "dining"
+            ],
+            "mcc": [
+              5812
+            ]
+          },
+          "scope": "Sapphire Reserve Exclusive Tables restaurants on OpenTable only"
+        },
+        {
+          "id": "stubhub",
+          "name": "StubHub credit",
+          "amount": 150,
+          "period": "half",
+          "match": {
+            "merchants": [
+              "stubhub",
+              "viagogo"
+            ]
+          },
+          "until": "2027-12-31",
+          "enroll": true
+        },
+        {
+          "id": "lyft",
+          "name": "Lyft ride credit",
+          "amount": 10,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "lyft"
+            ]
+          },
+          "until": "2027-09-30",
+          "note": "In-app credit."
+        },
+        {
+          "id": "doordash",
+          "name": "DoorDash promos",
+          "amount": 25,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "doordash"
+            ]
+          },
+          "note": "With DashPass: $5 restaurant promo plus two $10 promos for groceries and retail.",
+          "enroll": true
+        },
+        {
+          "id": "peloton",
+          "name": "Peloton membership credit",
+          "amount": 10,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "peloton"
+            ]
+          },
+          "until": "2027-12-31",
+          "enroll": true
+        }
+      ]
     },
     {
       "id": "csp",
@@ -246,7 +360,22 @@
         "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred",
         "https://media.chase.com/news/Meet-the-New-Chase-Sapphire-Preferred"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "hotel",
+          "name": "Chase Travel hotel credit",
+          "amount": 100,
+          "period": "anniversary",
+          "match": {
+            "cats": [
+              "hotel"
+            ],
+            "channel": "chase"
+          },
+          "scope": "Hotel stays booked through Chase Travel"
+        }
+      ]
     },
     {
       "id": "cfu",
@@ -432,9 +561,162 @@
       ],
       "sources": [
         "https://www.americanexpress.com/en-us/travel/cardmember-travel-benefits/",
-        "https://global.americanexpress.com/card-benefits/detail/airfare-membership-rewards-points/platinum"
+        "https://global.americanexpress.com/card-benefits/detail/airfare-membership-rewards-points/platinum",
+        "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+        "https://global.americanexpress.com/card-benefits/view-all/platinum"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "uber",
+          "name": "Uber Cash",
+          "amount": 15,
+          "decAmount": 35,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "uber",
+              "ubereats"
+            ]
+          },
+          "note": "Add the card to your Uber account; $15 a month plus a $20 bonus in December."
+        },
+        {
+          "id": "uberone",
+          "name": "Uber One membership credit",
+          "amount": 120,
+          "period": "year",
+          "match": {
+            "merchants": [
+              "uber",
+              "ubereats"
+            ]
+          },
+          "note": "For an auto-renewing Uber One membership paid with the card."
+        },
+        {
+          "id": "resy",
+          "name": "Resy credit",
+          "amount": 100,
+          "period": "quarter",
+          "match": {
+            "cats": [
+              "dining"
+            ],
+            "mcc": [
+              5812
+            ]
+          },
+          "scope": "Participating U.S. Resy restaurants only",
+          "enroll": true
+        },
+        {
+          "id": "digital",
+          "name": "Digital entertainment credit",
+          "amount": 25,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "disneyplus",
+              "hulu",
+              "espnplus",
+              "peacock",
+              "paramountplus",
+              "youtubepremium",
+              "youtubetv",
+              "nytimes",
+              "wsj"
+            ]
+          },
+          "note": "Disney+, Hulu, ESPN streaming, Peacock, Paramount+, YouTube Premium/TV, NYT, WSJ.",
+          "enroll": true
+        },
+        {
+          "id": "airline",
+          "name": "Airline fee credit",
+          "amount": 200,
+          "period": "year",
+          "match": {
+            "cats": [
+              "airline"
+            ]
+          },
+          "scope": "Incidental fees on your one selected airline, not fares"
+        },
+        {
+          "id": "hotel",
+          "name": "Hotel credit",
+          "amount": 300,
+          "period": "half",
+          "match": {
+            "cats": [
+              "hotel"
+            ],
+            "channel": "amex"
+          },
+          "scope": "Prepaid Fine Hotels + Resorts or The Hotel Collection via Amex Travel"
+        },
+        {
+          "id": "lulu",
+          "name": "lululemon credit",
+          "amount": 75,
+          "period": "quarter",
+          "match": {
+            "merchants": [
+              "lululemon"
+            ]
+          },
+          "note": "U.S. stores (not outlets) and lululemon.com.",
+          "enroll": true
+        },
+        {
+          "id": "walmartplus",
+          "name": "Walmart+ membership credit",
+          "amount": 12.95,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "walmart"
+            ]
+          },
+          "scope": "Walmart+ monthly membership fee only, not purchases"
+        },
+        {
+          "id": "clear",
+          "name": "CLEAR+ credit",
+          "amount": 219,
+          "period": "year",
+          "match": {
+            "merchants": [
+              "clear"
+            ]
+          }
+        },
+        {
+          "id": "equinox",
+          "name": "Equinox credit",
+          "amount": 300,
+          "period": "year",
+          "match": {
+            "merchants": [
+              "equinox"
+            ]
+          },
+          "enroll": true
+        },
+        {
+          "id": "oura",
+          "name": "Oura Ring credit",
+          "amount": 200,
+          "period": "year",
+          "match": {
+            "merchants": [
+              "oura"
+            ]
+          },
+          "enroll": true
+        }
+      ]
     },
     {
       "id": "gold",
@@ -520,9 +802,70 @@
       ],
       "sources": [
         "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
-        "https://global.americanexpress.com/card-benefits/detail/earn-membership-rewards-points/gold"
+        "https://global.americanexpress.com/card-benefits/detail/earn-membership-rewards-points/gold",
+        "https://global.americanexpress.com/card-benefits/view-all/gold"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "uber",
+          "name": "Uber Cash",
+          "amount": 10,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "uber",
+              "ubereats"
+            ]
+          },
+          "note": "Add the card to your Uber account."
+        },
+        {
+          "id": "dining",
+          "name": "Dining credit",
+          "amount": 10,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "grubhub",
+              "bww",
+              "fiveguys",
+              "cheesecake",
+              "wonder"
+            ]
+          },
+          "note": "Grubhub/Seamless, Buffalo Wild Wings, Five Guys, The Cheesecake Factory, Wonder.",
+          "enroll": true
+        },
+        {
+          "id": "resy",
+          "name": "Resy credit",
+          "amount": 50,
+          "period": "half",
+          "match": {
+            "cats": [
+              "dining"
+            ],
+            "mcc": [
+              5812
+            ]
+          },
+          "scope": "Participating U.S. Resy restaurants only",
+          "enroll": true
+        },
+        {
+          "id": "dunkin",
+          "name": "Dunkin' credit",
+          "amount": 7,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "dunkin"
+            ]
+          },
+          "enroll": true
+        }
+      ]
     },
     {
       "id": "bcp",
@@ -588,9 +931,27 @@
       ],
       "sources": [
         "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
-        "https://global.americanexpress.com/card-benefits/detail/blue-cash-preferred-631/blue-cash-preferred"
+        "https://global.americanexpress.com/card-benefits/detail/blue-cash-preferred-631/blue-cash-preferred",
+        "https://global.americanexpress.com/card-benefits/view-all/blue-cash-preferred"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "disney",
+          "name": "Disney streaming credit",
+          "amount": 10,
+          "period": "month",
+          "match": {
+            "merchants": [
+              "disneyplus",
+              "hulu",
+              "espnplus"
+            ]
+          },
+          "note": "Disney+, Hulu or ESPN streaming bought on their U.S. sites.",
+          "enroll": true
+        }
+      ]
     },
     {
       "id": "sp",
@@ -674,9 +1035,25 @@
         }
       ],
       "sources": [
-        "https://www.citi.com/credit-cards/citi-strata-premier-credit-card"
+        "https://www.citi.com/credit-cards/citi-strata-premier-credit-card",
+        "https://www.citi.com/credit-cards/credit-card-rewards/how-do-travel-credit-cards-work"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "hotel",
+          "name": "Annual hotel benefit",
+          "amount": 100,
+          "period": "year",
+          "match": {
+            "cats": [
+              "hotel"
+            ],
+            "channel": "citi"
+          },
+          "scope": "One stay of $500+ booked through Citi Travel"
+        }
+      ]
     },
     {
       "id": "se",
@@ -736,9 +1113,50 @@
         }
       ],
       "sources": [
-        "https://www.citi.com/credit-cards/citi-strata-elite-credit-card"
+        "https://www.citi.com/credit-cards/citi-strata-elite-credit-card",
+        "https://www.citi.com/credit-cards/credit-card-rewards/citi-strata-elite-benefits"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "hotel",
+          "name": "Annual hotel benefit",
+          "amount": 300,
+          "period": "year",
+          "match": {
+            "cats": [
+              "hotel"
+            ],
+            "channel": "citi"
+          },
+          "scope": "One stay of 2+ nights booked through Citi Travel"
+        },
+        {
+          "id": "splurge",
+          "name": "Splurge credit",
+          "amount": 200,
+          "period": "year",
+          "match": {
+            "merchants": [
+              "american",
+              "bestbuy",
+              "livenation"
+            ]
+          },
+          "scope": "Only on the up to 2 brands you chose (1stDibs, American Airlines, Best Buy, Future, Live Nation)"
+        },
+        {
+          "id": "blacklane",
+          "name": "Blacklane credit",
+          "amount": 100,
+          "period": "half",
+          "match": {
+            "merchants": [
+              "blacklane"
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "dc",
@@ -892,7 +1310,24 @@
       "sources": [
         "https://www.capitalone.com/credit-cards/venture-x/"
       ],
-      "verifiedAt": "2026-12-08"
+      "verifiedAt": "2026-12-08",
+      "benefits": [
+        {
+          "id": "travel",
+          "name": "Capital One Travel credit",
+          "amount": 300,
+          "period": "anniversary",
+          "match": {
+            "cats": [
+              "airline",
+              "hotel",
+              "car"
+            ],
+            "channel": "c1"
+          },
+          "scope": "Bookings made through Capital One Travel"
+        }
+      ]
     },
     {
       "id": "venture",

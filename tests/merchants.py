@@ -16,7 +16,8 @@ D = {  # MCC -> description
  5251:'Hardware stores',5651:'Family clothing stores',5661:'Shoe stores',5977:'Cosmetic stores',5941:'Sporting goods stores',
  5995:'Pet shops & pet food',5943:'Office supply stores',5945:'Hobby, toy & game stores',7997:'Clubs & fitness centers',
  5816:'Digital goods: games',9402:'Postal services',4215:'Courier services',5331:'Variety stores',5499:'Convenience & specialty food',
- 6300:'Insurance',5734:'Computer software stores',5691:"Men's & women's clothing",
+ 6300:'Insurance',5734:'Computer software stores',5691:"Men's & women's clothing",5655:'Sports & riding apparel stores',
+ 5994:'News dealers & newsstands',7299:'Miscellaneous personal services',
 }
 V = {'acc':['Visa'],'brand':'costco','accNote':'Costco U.S. warehouses take only Visa credit cards'}
 VG = {'acc':['Visa'],'brand':'costco','accNote':'Costco gas takes only Visa credit cards'}
@@ -52,7 +53,7 @@ R = [
  ('applebees',"Applebee's",5812,'dining'),('chilis',"Chili's",5812,'dining'),('ihop','IHOP',5812,'dining'),('dennys',"Denny's",5812,'dining'),
  ('bww','Buffalo Wild Wings',5812,'dining'),('pfchangs',"P.F. Chang's",5812,'dining'),('texasroadhouse','Texas Roadhouse',5812,'dining'),
  ('davebusters',"Dave & Buster's",5812,'dining'),('doordash','DoorDash',5814,'dining'),('ubereats','Uber Eats',5814,'dining'),
- ('grubhub','Grubhub',5814,'dining'),('caviar','Caviar',5814,'dining'),
+ ('grubhub','Grubhub',5814,'dining'),('wonder','Wonder',5814,'dining'),('caviar','Caviar',5814,'dining'),
  # Gas & EV
  ('shell','Shell',5541,'gas'),('chevron','Chevron',5541,'gas'),('exxon','Exxon',5541,'gas'),('mobil','Mobil',5541,'gas'),
  ('bp','BP',5541,'gas'),('arco','ARCO',5541,'gas'),('p76','76',5541,'gas'),('valero','Valero',5541,'gas'),
@@ -73,10 +74,10 @@ R = [
  # Entertainment
  ('amc','AMC Theatres',7832,'entertainment'),('regal','Regal Cinemas',7832,'entertainment'),('cinemark','Cinemark',7832,'entertainment'),
  ('fandango','Fandango',7832,'entertainment'),('ticketmaster','Ticketmaster',7922,'entertainment'),('livenation','Live Nation',7922,'entertainment'),
- ('stubhub','StubHub',7922,'entertainment'),('seatgeek','SeatGeek',7922,'entertainment'),('disneyland','Disneyland Resort',7996,'entertainment'),
+ ('stubhub','StubHub',7922,'entertainment'),('viagogo','viagogo',7922,'entertainment'),('seatgeek','SeatGeek',7922,'entertainment'),('disneyland','Disneyland Resort',7996,'entertainment'),
  ('universal','Universal Studios',7996,'entertainment'),('sixflags','Six Flags',7996,'entertainment'),
  # Transit
- ('uber','Uber (rides)',4121,'transit'),('lyft','Lyft',4121,'transit',{'brand':'lyft'}),('waymo','Waymo',4121,'transit'),
+ ('uber','Uber (rides)',4121,'transit'),('lyft','Lyft',4121,'transit',{'brand':'lyft'}),('waymo','Waymo',4121,'transit'),('blacklane','Blacklane',4121,'transit'),
  ('caltrain','Caltrain / BART / Clipper',4111,'transit'),('mta','MTA (NYC subway & bus)',4111,'transit'),
  ('amtrak','Amtrak',4112,'transit'),('greyhound','Greyhound',4131,'transit'),('fastrak','FasTrak tolls',4784,'transit'),
  ('ezpass','E-ZPass tolls',4784,'transit'),('parkmobile','ParkMobile',7523,'transit'),('spothero','SpotHero',7523,'transit'),
@@ -103,7 +104,7 @@ R = [
  ('ncl','Norwegian Cruise Line',4411,'travel'),
  # Online
  ('amazon','Amazon.com',5999,'online',AMZ),('audible','Audible',5942,'online',AMZ),('ebay','eBay',5999,'online'),
- ('etsy','Etsy',5999,'online'),('temu','Temu',5964,'online'),('shein','Shein',5964,'online'),
+ ('etsy','Etsy',5999,'online'),('oura','Oura Ring',5999,'online'),('temu','Temu',5964,'online'),('shein','Shein',5964,'online'),
  # Department stores
  ('macys',"Macy's",5311,'dept'),('nordstrom','Nordstrom',5311,'dept'),('kohls',"Kohl's",5311,'dept'),('jcpenney','JCPenney',5311,'dept'),
  ('dillards',"Dillard's",5311,'dept'),('bloomingdales',"Bloomingdale's",5311,'dept'),('neiman','Neiman Marcus',5311,'dept'),
@@ -126,7 +127,8 @@ R = [
  ('barnesnoble','Barnes & Noble',5942,'general'),('dollartree','Dollar Tree',5331,'general'),('dollargeneral','Dollar General',5331,'general'),
  ('seveneleven','7-Eleven',5499,'general'),('equinox','Equinox',7997,'general'),('planetfitness','Planet Fitness',7997,'general'),
  ('fitness24','24 Hour Fitness',7997,'general'),('usps','USPS',9402,'general'),('ups','UPS Store',4215,'general'),('fedex','FedEx',4215,'general'),
- ('geico','GEICO',6300,'general'),
+ ('geico','GEICO',6300,'general'),('lululemon','lululemon',5655,'general'),('peloton','Peloton',5941,'general'),
+ ('clear','CLEAR+',7299,'general'),('nytimes','The New York Times',5994,'general'),('wsj','The Wall Street Journal',5994,'general'),
 ]
 
 def js():

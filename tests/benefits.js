@@ -1,0 +1,76 @@
+// Checks the card-credits feature: which credits show for a merchant,
+// marking used/unused, period keys, and expired credits staying hidden.
+// Usage: node tests/benefits.js index.html cards.json
+const {JSDOM} = require('jsdom');
+const fs = require('fs');
+const [,, htmlPath, jsonPath] = process.argv;
+const html = fs.readFileSync(htmlPath, 'utf8');
+const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+let fails = 0, checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('FAIL:', msg); } };
+
+// Expected merchant -> {card.credit} for a wallet holding every card with credits.
+const EXPECT = {
+  uber: ['plat.uber', 'plat.uberone', 'gold.uber', 'csr.travel'],
+  ubereats: ['plat.uber', 'plat.uberone', 'gold.uber'],
+  lyft: ['csr.lyft', 'csr.travel'],
+  stubhub: ['csr.stubhub'], viagogo: ['csr.stubhub'],
+  doordash: ['csr.doordash'], restaurant: ['csr.dining', 'plat.resy', 'gold.resy'],
+  dunkin: ['gold.dunkin'], mcdonalds: [],
+  grubhub: ['gold.dining'], cheesecake: ['gold.dining', 'csr.dining', 'plat.resy', 'gold.resy'],
+  disneyplus: ['plat.digital', 'bcp.disney'], hulu: ['plat.digital', 'bcp.disney'], nytimes: ['plat.digital'],
+  lululemon: ['plat.lulu'], walmart: ['plat.walmartplus'], equinox: ['plat.equinox'], clear: ['plat.clear'],
+  oura: ['plat.oura'], peloton: ['csr.peloton'], blacklane: ['se.blacklane', 'csr.travel'],
+  bestbuy: ['se.splurge'], livenation: ['se.splurge'],
+  costco: [], target: [], shell: [],
+};
+
+const wallet = data.cards.filter(c => c.benefits && c.benefits.length).map(c => c.id);
+const dom = new JSDOM(html, {runScripts: 'dangerously', url: 'https://x.test/', beforeParse(w) {
+  w.fetch = () => Promise.resolve({ok: true, json: () => Promise.resolve(data)});
+  w.localStorage.setItem('cw-wallet', JSON.stringify(wallet));
+}});
+const w = dom.window, d = w.document;
+const pick = id => { const q = d.getElementById('q'), name = eval(html.slice(html.indexOf('const M=[') + 8, html.indexOf('].map(([id,n,mcc,md,cat,o])') + 1)).find(m => m[0] === id)[1];
+  q.value = name; q.dispatchEvent(new w.Event('input', {bubbles: true})); d.querySelector(`[data-m="${id}"]`).click(); };
+const shown = () => [...d.querySelectorAll('#perks [data-benbtn]')].map(b => b.dataset.benbtn.replace('|', '.'));
+
+setTimeout(() => {
+  const now = new Date();
+  // 1) Merchant -> credits shown
+  for (const [mid, exp] of Object.entries(EXPECT)) {
+    pick(mid);
+    const got = shown();
+    const want = exp.filter(x => { const [c, b] = x.split('.'); const ben = data.cards.find(k => k.id === c).benefits.find(z => z.id === b); return !ben.until || new Date(ben.until + 'T23:59:59') >= now; });
+    ok(JSON.stringify([...got].sort()) === JSON.stringify([...want].sort()), `${mid}: credits shown ${JSON.stringify(got.sort())}, expected ${JSON.stringify(want.sort())}`);
+  }
+  // 2) Travel-site credits only when travel sites are on
+  pick('marriott');
+  ok(shown().includes('plat.hotel') && shown().includes('csp.hotel'), 'marriott: travel-site hotel credits shown when travel sites are on');
+  const portal = d.getElementById('portal'); portal.checked = false; portal.dispatchEvent(new w.Event('change', {bubbles: true}));
+  ok(!shown().includes('plat.hotel') && !shown().includes('csp.hotel'), 'marriott: travel-site hotel credits hidden when travel sites are off');
+  portal.checked = true; portal.dispatchEvent(new w.Event('change', {bubbles: true}));
+  // 3) Mark used / unused, keyed to the current period
+  pick('uber');
+  d.querySelector('[data-benbtn="gold|uber"]').click();
+  const key = `gold.uber@${now.getFullYear()}-${now.getMonth() + 1}`;
+  ok(JSON.parse(w.localStorage.getItem('cw-used'))[key] === true, `marking Gold Uber Cash used saves ${key}`);
+  ok(d.querySelector('[data-ben="gold|uber"]').checked, 'wallet checkbox reflects used');
+  ok(/Used/.test(d.querySelector('[data-benbtn="gold|uber"]').closest('li').textContent), 'panel shows Used');
+  d.querySelector('[data-ben="gold|uber"]').click();
+  ok(!(key in JSON.parse(w.localStorage.getItem('cw-used'))), 'unticking in the wallet clears it');
+  // 4) Wallet summary counts
+  const sum = d.querySelector('details[data-bencard="plat"] summary').textContent;
+  const n = data.cards.find(c => c.id === 'plat').benefits.length;
+  ok(new RegExp(`${n} of ${n} unused`).test(sum), `Platinum summary says all ${n} unused: "${sum}"`);
+  // 5) Every credit is well-formed
+  const mids = new Set(eval(html.slice(html.indexOf('const M=[') + 8, html.indexOf('].map(([id,n,mcc,md,cat,o])') + 1)).map(m => m[0]));
+  for (const c of data.cards) for (const b of (c.benefits || [])) {
+    ok(['month', 'quarter', 'half', 'year', 'anniversary'].includes(b.period), `${c.id}.${b.id}: period ${b.period}`);
+    ok(typeof b.amount === 'number' && b.amount > 0, `${c.id}.${b.id}: amount`);
+    for (const m of (b.match.merchants || [])) ok(mids.has(m), `${c.id}.${b.id}: merchant "${m}" exists in the search list`);
+    for (const cat of (b.match.cats || [])) ok(data.categories.includes(cat), `${c.id}.${b.id}: category "${cat}"`);
+  }
+  console.log(`${checks} benefit checks`); console.log(fails ? `${fails} FAILURES` : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+}, 300);

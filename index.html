@@ -161,6 +161,27 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
  </section>
  <section class="win" id="win" aria-live="polite"></section>
 <style>
+.ben{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:2px 12px}
+.ben summary{cursor:pointer;min-height:38px;display:flex;align-items:center;font-size:14px;font-weight:600}
+.ben ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.ben li label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.ben input{width:18px;height:18px;margin-top:2px;accent-color:#1f9d5b;flex:none}
+.ben .used .bn{text-decoration:line-through;color:var(--mute)}
+.ben small,.perks small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4}
+.perks{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:-8px 0 22px}
+.perks h2{font-size:17px;margin:0 0 8px}
+.perks ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.perks li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.perks .pa{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px;min-width:3.2em}
+.perks .pt{flex:1;min-width:12em}
+.perks .st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.perks .st.un{background:var(--field);color:var(--fink)}.perks .st.us{background:var(--soft);color:var(--mute)}
+.perks button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--ink);background:var(--bg);font-size:13px;font-weight:600}
+.perks li.done .pa,.perks li.done .pt b{color:var(--mute)}
+.perk{color:#1f7a4a;font-weight:600}
+</style>
+ <section class="perks" id="perks" hidden aria-live="polite"></section>
+<style>
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink)}
 td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -274,6 +295,7 @@ const M=[
 ['doordash','DoorDash',5814,'Fast food restaurants','dining'],
 ['ubereats','Uber Eats',5814,'Fast food restaurants','dining'],
 ['grubhub','Grubhub',5814,'Fast food restaurants','dining'],
+['wonder','Wonder',5814,'Fast food restaurants','dining'],
 ['caviar','Caviar',5814,'Fast food restaurants','dining'],
 ['shell','Shell',5541,'Service stations','gas'],
 ['chevron','Chevron',5541,'Service stations','gas'],
@@ -323,6 +345,7 @@ const M=[
 ['ticketmaster','Ticketmaster',7922,'Ticket agencies & theatrical producers','entertainment'],
 ['livenation','Live Nation',7922,'Ticket agencies & theatrical producers','entertainment'],
 ['stubhub','StubHub',7922,'Ticket agencies & theatrical producers','entertainment'],
+['viagogo','viagogo',7922,'Ticket agencies & theatrical producers','entertainment'],
 ['seatgeek','SeatGeek',7922,'Ticket agencies & theatrical producers','entertainment'],
 ['disneyland','Disneyland Resort',7996,'Amusement parks & attractions','entertainment'],
 ['universal','Universal Studios',7996,'Amusement parks & attractions','entertainment'],
@@ -330,6 +353,7 @@ const M=[
 ['uber','Uber (rides)',4121,'Taxicabs & rideshare','transit'],
 ['lyft','Lyft',4121,'Taxicabs & rideshare','transit',{brand:'lyft'}],
 ['waymo','Waymo',4121,'Taxicabs & rideshare','transit'],
+['blacklane','Blacklane',4121,'Taxicabs & rideshare','transit'],
 ['caltrain','Caltrain / BART / Clipper',4111,'Local commuter transport','transit'],
 ['mta','MTA (NYC subway & bus)',4111,'Local commuter transport','transit'],
 ['amtrak','Amtrak',4112,'Passenger railways','transit'],
@@ -391,6 +415,7 @@ const M=[
 ['audible','Audible',5942,'Book stores','online',{brand:'amazon'}],
 ['ebay','eBay',5999,'Miscellaneous retail','online'],
 ['etsy','Etsy',5999,'Miscellaneous retail','online'],
+['oura','Oura Ring',5999,'Miscellaneous retail','online'],
 ['temu','Temu',5964,'Direct marketing: catalog','online'],
 ['shein','Shein',5964,'Direct marketing: catalog','online'],
 ['macys',"Macy's",5311,'Department stores','dept'],
@@ -452,7 +477,12 @@ const M=[
 ['usps','USPS',9402,'Postal services','general'],
 ['ups','UPS Store',4215,'Courier services','general'],
 ['fedex','FedEx',4215,'Courier services','general'],
-['geico','GEICO',6300,'Insurance','general']
+['geico','GEICO',6300,'Insurance','general'],
+['lululemon','lululemon',5655,'Sports & riding apparel stores','general'],
+['peloton','Peloton',5941,'Sporting goods stores','general'],
+['clear','CLEAR+',7299,'Miscellaneous personal services','general'],
+['nytimes','The New York Times',5994,'News dealers & newsstands','general'],
+['wsj','The Wall Street Journal',5994,'News dealers & newsstands','general']
 
 ].map(([id,n,mcc,md,cat,o])=>({id,n,mcc,md,cat,...(o||{})}));
 
@@ -478,11 +508,11 @@ function earn(k,c,rot){
  return[x,why];
 }
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('cw-'+k));return v??d}catch(e){return d}};
-const SYNC=['wallet','vals','act2','man','portal'];
+const SYNC=['wallet','vals','act2','man','portal','used'];
 let cloud=null,cloudTimer=null,cloudBusy=Promise.resolve();
 const hadLocal=(()=>{try{return localStorage.getItem('cw-wallet')!==null}catch(e){return false}})();
 const save=(k,v)=>{try{localStorage.setItem('cw-'+k,JSON.stringify(v))}catch(e){};if(SYNC.includes(k))scheduleCloud()};
-const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
+const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+n.toFixed(2);
 const xs=x=>(Number.isInteger(x)?x:x.toFixed(1))+'x';
@@ -502,9 +532,44 @@ function remBox(k){
  if(st==='no')return`<div class="rem no"><p>${what}</p><p>Not activated, so WhichCard isn't counting the 5%. Activate in the ${ISS[k.iss].n} app or website.${by}</p><div class="acts"><button data-act="${id}" data-v="yes">I've activated now</button></div></div>`;
  return`<div class="rem ask"><p>${what}${by}</p><p>The 5% only applies after you activate it each quarter. Have you activated ${qlab}?</p><div class="acts"><button data-act="${id}" data-v="yes">Yes, activated</button><button data-act="${id}" data-v="no">Not yet</button></div></div>`;
 }
+const NOW=new Date(),MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pkey(per){const y=NOW.getFullYear(),m=NOW.getMonth();return per==='month'?`${y}-${m+1}`:per==='quarter'?`${y}Q${Math.floor(m/3)+1}`:per==='half'?`${y}H${m<6?1:2}`:per==='year'?`${y}`:'cardyear'}
+function plabel(per){const y=NOW.getFullYear(),m=NOW.getMonth();return per==='month'?MON[m]:per==='quarter'?`Q${Math.floor(m/3)+1} ${y}`:per==='half'?(m<6?`Jan–Jun ${y}`:`Jul–Dec ${y}`):per==='year'?String(y):'This card year'}
+function resetTxt(per){if(per==='anniversary')return'Resets on your card anniversary, so untick it then.';const y=NOW.getFullYear(),m=NOW.getMonth();
+ const n=per==='month'?new Date(y,m+1,1):per==='quarter'?new Date(y,(Math.floor(m/3)+1)*3,1):per==='half'?new Date(y,m<6?6:12,1):new Date(y+1,0,1);
+ return'Resets '+n.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'.'}
+const money=n=>'$'+(Number.isInteger(n)?n:(+n).toFixed(2));
+const bAmt=b=>b.decAmount&&NOW.getMonth()===11?b.decAmount:b.amount;
+const bActive=b=>!b.until||new Date(b.until+'T23:59:59')>=NOW;
+const bKey=(k,b)=>`${k.id}.${b.id}@${pkey(b.period)}`;
+const bUsed=(k,b)=>!!S.used[bKey(k,b)];
+function toggleBen(cid,bid){const k=CARDS.find(x=>x.id===cid),b=k&&k.ben.find(x=>x.id===bid);if(!b)return;const key=bKey(k,b);if(S.used[key])delete S.used[key];else S.used[key]=true;save('used',S.used);renderWallet();render()}
+function benBox(k){
+ const bs=k.ben.filter(bActive);if(!bs.length)return'';
+ const un=bs.filter(b=>!bUsed(k,b)).length;
+ return`<details class="ben" data-bencard="${k.id}" ${S.openBen.has(k.id)?'open':''}><summary>Credits · ${un} of ${bs.length} unused this period</summary><ul>${bs.map(b=>{const u=bUsed(k,b);
+  return`<li class="${u?'used':''}"><label><input type="checkbox" data-ben="${k.id}|${b.id}" ${u?'checked':''} aria-label="Mark ${esc(b.name)} used"><span><span class="bn"><b>${money(bAmt(b))}</b> ${esc(b.name)}</span> <span class="mute">· ${plabel(b.period)}</span><small>${esc(b.scope||b.note||'')}${b.enroll?' Enrollment required.':''}${b.until?' Through '+esc(b.until)+'.':''} ${resetTxt(b.period)}</small></span></label></li>`}).join('')}</ul></details>`;
+}
+function benMatches(m,c){
+ const out=[];
+ for(const k of CARDS){if(!S.wallet.includes(k.id))continue;
+  for(const b of k.ben){if(!bActive(b))continue;const mt=b.match||{};let how=null;
+   if(m&&mt.merchants&&mt.merchants.includes(m.id))how='merchant';
+   else if(mt.cats&&mt.cats.includes(c.cat)&&!(m&&mt.mcc&&!mt.mcc.includes(m.mcc))){if(!mt.channel)how='category';else if(c.ch&&S.portal)how='portal'}
+   if(how)out.push({k,b,how,used:bUsed(k,b)})}}
+ return out.sort((a,b)=>(a.used-b.used)||((a.how==='merchant'?0:1)-(b.how==='merchant'?0:1)));
+}
+function renderPerks(m,c){
+ const ms=benMatches(m,c),el=$('perks');
+ if(!ms.length){el.hidden=true;el.innerHTML='';return}
+ el.hidden=false;
+ el.innerHTML=`<h2>Credits you can use here</h2><ul>${ms.map(x=>{const{k,b,how,used}=x;
+  const cond=how==='portal'?`If booked through ${CH[b.match.channel]}. `:'';
+  return`<li class="${used?'done':''}"><span class="pa">${money(bAmt(b))}</span><span class="pt"><b>${esc(cname(k))}</b> · ${esc(b.name)} · ${plabel(b.period)}<small>${cond}${esc(b.scope||b.note||'')}${b.enroll?' Enrollment required.':''}</small></span><span class="st ${used?'us':'un'}">${used?'Used':'Unused'}</span><button data-benbtn="${k.id}|${b.id}">${used?'Mark unused':'Mark used'}</button></li>`}).join('')}</ul>`;
+}
 function renderWallet(){
  const held=CARDS.filter(k=>S.wallet.includes(k.id));
- $('wallet').innerHTML=held.length?held.map(k=>`<div class="wc"><div class="wr"><i class="dot" style="background:${ISS[k.iss].c}"></i><div class="nm">${cname(k)}<small>${k.net} · ${k.fee?'$'+k.fee+' annual fee':'No annual fee'}</small></div><button class="x" data-rm="${k.id}" aria-label="Remove ${cname(k)}">×</button></div>${k.rot?remBox(k):''}</div>`).join('')
+ $('wallet').innerHTML=held.length?held.map(k=>`<div class="wc"><div class="wr"><i class="dot" style="background:${ISS[k.iss].c}"></i><div class="nm">${cname(k)}<small>${k.net} · ${k.fee?'$'+k.fee+' annual fee':'No annual fee'}</small></div><button class="x" data-rm="${k.id}" aria-label="Remove ${cname(k)}">×</button></div>${k.rot?remBox(k):''}${benBox(k)}</div>`).join('')
   :'<p class="mute" style="margin:4px 0 0">No cards yet. Use <b>+ Add card</b> to put the cards you carry in your wallet.</p>';
  $('addBtn').setAttribute('aria-expanded',S.pick);$('picker').hidden=!S.pick;
  if(S.pick)renderPicker();
@@ -574,6 +639,7 @@ function compute(){
  return{m,c,rows};
 }
 
+const perkTxt=(r,m)=>{if(!m||r.out)return'';const u=r.k.ben.filter(b=>bActive(b)&&!bUsed(r.k,b)&&b.match&&b.match.merchants&&b.match.merchants.includes(m.id));return u.length?' · <span class="perk">'+u.map(b=>money(bAmt(b))+' '+esc(b.name)+' unused').join(', ')+'</span>':''};
 const howTxt=r=>r.via?(r.via==='direct'?'Book direct':'Book through '+CH[r.via]):'';
 const altTxt=r=>r.same?`Same rate through ${CH[r.same]}`:'';
 function render(){
@@ -592,20 +658,22 @@ function render(){
  $('win').innerHTML=best?`<div><div class="lab">Use this card${best.via?' · '+howTxt(best):''}</div><div class="card">${ISS[best.k.iss].n} ${best.k.n}</div><div class="why">${xs(best.x)} · ${best.why}${best.flag?`<br><b>${best.flag}</b>`:''}</div></div><div class="big">${best.r.toFixed(1)}%<small>${fmt(best.v)} back on ${fmt(S.amt)}</small></div>`
   :`<div><div class="lab">No card fits</div><div class="card">${rows.length?'None of your cards are accepted here':'Add cards to your wallet'}</div><div class="why">${rows.length?'Pay another way, or add a card on the accepted network.':'Use + Add card to add the cards you carry.'}</div></div>`;
  $('portalNote').hidden=!c.ch||!S.portal;
+ renderPerks(m,c);
  const max=Math.max(...ok.map(r=>r.r),1);
  let i=0;
  const LIM=5,shown=S.more?rows:rows.slice(0,LIM);
  const mb=$('moreBtn');mb.hidden=rows.length<=LIM;mb.textContent=S.more?'Show top 5':`Show all ${rows.length}`;mb.setAttribute('aria-expanded',S.more);
  $('rank').innerHTML=shown.map(r=>r.out
   ?`<tr class="out"><td class="rk">—</td><td><div class="cn">${ISS[r.k.iss].n} ${r.k.n}</div><div class="why">${r.why}</div></td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>`
-  :`<tr class="${r===best?'top':''}"><td class="rk">${++i}</td><td><div class="cn">${ISS[r.k.iss].n} ${r.k.n}${r.via?` <span class="via">${howTxt(r)}</span>`:''}</div><div class="why">${r.why}${r.same?` · ${altTxt(r)}`:''}${r.flag?` · <b>${r.flag}</b>`:''} · ${r.k.cur==='cash'?'cash back':CUR[r.k.cur]+' at '+cpp(r.k)+'¢'}</div><div class="bar"><i style="width:${(r.r/max*100).toFixed(1)}%"></i></div></td><td class="r">${r.k.cur==='cash'?r.x+'%':xs(r.x)}</td><td class="r">${r.r.toFixed(2)}%</td><td class="r">${fmt(r.v)}</td></tr>`).join('')
+  :`<tr class="${r===best?'top':''}"><td class="rk">${++i}</td><td><div class="cn">${ISS[r.k.iss].n} ${r.k.n}${r.via?` <span class="via">${howTxt(r)}</span>`:''}</div><div class="why">${r.why}${r.same?` · ${altTxt(r)}`:''}${perkTxt(r,m)}${r.flag?` · <b>${r.flag}</b>`:''} · ${r.k.cur==='cash'?'cash back':CUR[r.k.cur]+' at '+cpp(r.k)+'¢'}</div><div class="bar"><i style="width:${(r.r/max*100).toFixed(1)}%"></i></div></td><td class="r">${r.k.cur==='cash'?r.x+'%':xs(r.x)}</td><td class="r">${r.r.toFixed(2)}%</td><td class="r">${fmt(r.v)}</td></tr>`).join('')
   ||'<tr><td colspan="5" class="mute">Your wallet is empty.</td></tr>';
 }
 function all(){renderWallet();renderSearch();renderCats();renderCtx();renderSettings();render()}
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='moreBtn'){S.more=!S.more;render()}
+ if(b.dataset.benbtn){const[x,y]=b.dataset.benbtn.split('|');toggleBen(x,y)}
+ else if(b.id==='moreBtn'){S.more=!S.more;render()}
  else if(b.id==='addBtn'||b.id==='pdone'){S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus();else $('addBtn').focus()}
  else if(b.dataset.add){const id=b.dataset.add;if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}renderWallet();renderCtx();render()}
  else if(b.dataset.rm){S.wallet=S.wallet.filter(x=>x!==b.dataset.rm);save('wallet',S.wallet);renderWallet();renderCtx();render()}
@@ -618,6 +686,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='online'){S.online=e.target.checked;render()}
  if(e.target.id==='night'){S.night=e.target.checked;render()}
+ if(e.target.dataset&&e.target.dataset.ben){const[a,b]=e.target.dataset.ben.split('|');toggleBen(a,b)}
  if(e.target.id==='portal'){S.portal=e.target.checked;save('portal',S.portal);render()}
 });
 document.addEventListener('input',e=>{
@@ -633,12 +702,13 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'){if(S.open&&S.hits[S.hi]){e.preventDefault();pickMerchant(S.hits[S.hi].id)}}
  else if(e.key==='Escape'){S.open=false;$('q').value=M.find(m=>m.id===S.mid).n;renderSearch()}
 });
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.bencard){if(d.open)S.openBen.add(d.dataset.bencard);else S.openBen.delete(d.dataset.bencard)}},true);
 document.addEventListener('focusin',e=>{if(e.target.id==='q')e.target.select()});
 document.addEventListener('pointerdown',e=>{if(S.open&&!e.target.closest('.combo')){S.open=false;$('q').value=M.find(m=>m.id===S.mid).n;renderSearch()}});
 function boot(d){
  if(!d||!Array.isArray(d.cards))throw new Error('cards.json is missing its cards list');
  META=d;CAL=d.calendars||{};
- CARDS=d.cards.filter(k=>ISS[k.issuer]).map(k=>({id:k.id,iss:k.issuer,n:k.name,net:k.network,cur:k.currency,fee:+k.annualFee||0,base:+k.base.rate,baseNote:k.base.note,rules:k.rules||[],rot:k.rotating&&CAL[k.rotating.calendar]?k.rotating:null,src:k.sources||[],ver:k.verifiedAt}));
+ CARDS=d.cards.filter(k=>ISS[k.issuer]).map(k=>({id:k.id,iss:k.issuer,n:k.name,net:k.network,cur:k.currency,fee:+k.annualFee||0,base:+k.base.rate,baseNote:k.base.note,rules:k.rules||[],rot:k.rotating&&CAL[k.rotating.calendar]?k.rotating:null,src:k.sources||[],ver:k.verifiedAt,ben:Array.isArray(k.benefits)?k.benefits:[]}));
  const vd=new Date((d.verifiedAt||'')+'T12:00:00');
  $('ver').textContent=isNaN(vd)?'':`Card rules last verified ${vd.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} against each issuer's product pages.`;
  $('srcs').innerHTML=CARDS.map(k=>`<li>${esc(cname(k))}: ${k.src.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">source ${i+1}</a>`).join(', ')}${k.ver?` <span class="mute">(verified ${esc(k.ver)})</span>`:''}</li>`).join('');
@@ -647,7 +717,7 @@ function boot(d){
  connectCloud();
 }
 function setSync(t){const el=$('sync');if(el)el.textContent=t}
-function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,updatedAt:Date.now()}}
+function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,used:{...S.used},updatedAt:Date.now()}}
 function scheduleCloud(){
  if(!cloud)return;
  clearTimeout(cloudTimer);setSync('Saving to your Claude account…');
@@ -662,7 +732,8 @@ function applyPrefs(p){
  if(p.act2&&typeof p.act2==='object'){S.act={};for(const[k,v]of Object.entries(p.act2))if(v==='yes'||v==='no')S.act[String(k)]=v}
  if(p.man&&typeof p.man==='object'){S.man={};for(const[k,v]of Object.entries(p.man))if(ids.has(k)&&Array.isArray(v))S.man[k]=v.filter(c=>cats.has(c))}
  if(typeof p.portal==='boolean')S.portal=p.portal;
- try{localStorage.setItem('cw-wallet',JSON.stringify(S.wallet));localStorage.setItem('cw-vals',JSON.stringify(S.vals));localStorage.setItem('cw-act2',JSON.stringify(S.act));localStorage.setItem('cw-man',JSON.stringify(S.man));localStorage.setItem('cw-portal',JSON.stringify(S.portal))}catch(e){}
+ if(p.used&&typeof p.used==='object'){S.used={};for(const[k,v]of Object.entries(p.used))if(v===true&&k.length<90)S.used[k]=true}
+ try{localStorage.setItem('cw-wallet',JSON.stringify(S.wallet));localStorage.setItem('cw-vals',JSON.stringify(S.vals));localStorage.setItem('cw-act2',JSON.stringify(S.act));localStorage.setItem('cw-man',JSON.stringify(S.man));localStorage.setItem('cw-portal',JSON.stringify(S.portal));localStorage.setItem('cw-used',JSON.stringify(S.used))}catch(e){}
  renderWallet();renderCtx();renderSettings();render();
 }
 async function connectCloud(){
