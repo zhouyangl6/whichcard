@@ -512,7 +512,7 @@ const SYNC=['wallet','vals','act2','man','portal','used','anniv'];
 let cloud=null,cloudTimer=null,cloudBusy=Promise.resolve();
 const hadLocal=(()=>{try{return localStorage.getItem('cw-wallet')!==null}catch(e){return false}})();
 const save=(k,v)=>{try{localStorage.setItem('cw-'+k,JSON.stringify(v))}catch(e){};if(SYNC.includes(k))scheduleCloud()};
-const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),anniv:load('anniv',{}),setup:null,openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
+const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),anniv:load('anniv',{}),setup:null,openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'mcdonalds',cat:'dining',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+n.toFixed(2);
 const xs=x=>(Number.isInteger(x)?x:x.toFixed(1))+'x';
