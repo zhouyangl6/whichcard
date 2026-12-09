@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhichCard</title>
+<meta name="claude:search" content="A credit card reward optimizer: add the cards you carry to a wallet (it reminds you to activate rotating 5% categories each quarter), then choose a merchant or spending category and see every card ranked by reward value. Card earning rules load from a separate data file with the source and verification date for each card. For travel it compares booking direct with each card's own travel site. Shows the routing pipeline from merchant to MCC code to a unified category, then each issuer's earning and acceptance rules (Chase, Amex, Citi, Capital One, Discover), then the ranking. Black and white layout with a mint result panel, like a payment terminal routing slip. Also known as a best-card-to-use calculator or points maximizer.">
+<meta name="description" content="Pick the cards in your wallet, choose where you're paying, and see which card earns the most. Covers Chase, Amex, Citi, Capital One and Discover.">
+<meta property="og:title" content="WhichCard: which card should you use?">
+<meta property="og:description" content="Pick your cards, choose where you're paying, and see which card earns the most rewards.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#b8f5d0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='14' width='56' height='36' rx='7' fill='%230b0b0b'/%3E%3Crect x='4' y='22' width='56' height='7' fill='%23b8f5d0'/%3E%3Crect x='12' y='37' width='16' height='5' rx='2' fill='%23b8f5d0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, quick, a tool used at the checkout line.
+   IDEA: a payment routing slip — the purchase travels merchant → MCC → category → issuer rules → winner.
+   PICTURE: the live pipeline plus a large mint field holding the winning card and its return.
+   COLOUR and TYPE: black and white, one mint field (#b8f5d0); Space Grotesk 700 for figures, Inter for text.
+   LAYOUT: controls column left, pipeline and ranking right; stacks title, result, controls under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2ef);--mute:light-dark(#5c5c58,#a3a39f);--line:light-dark(#e3e3df,#2a2a27);--soft:light-dark(#f4f4f1,#151514);--field:light-dark(#b8f5d0,#0f2219);--fink:light-dark(#0b0b0b,#b8f5d0);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1f9d5b;outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:64ch}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{order:2}.main{order:1}}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;background:var(--bg)}
+.iss{margin:10px 0 4px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.tabs button{flex:1;min-height:40px;border:0;background:none;border-radius:8px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.combo{position:relative}
+.results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;display:grid;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14);max-height:340px;overflow:auto}
+.results[hidden]{display:none}
+.results button{display:flex;justify-content:space-between;gap:10px;text-align:left;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none}
+.results button[aria-selected=true]{background:var(--soft)}
+.results p{margin:8px 12px}
+.results span:last-child{white-space:nowrap;font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:#1f9d5b}
+.amt{position:relative}.amt span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}.amt input{padding-left:26px}
+</style>
+<header class="band"><div class="wrap">
+<h1>Which card should you use?</h1>
+<p class="mute">Choose your cards and the place you're paying. WhichCard covers Chase, Amex, Citi, Capital One and Discover.</p>
+</div></header>
+
+<div class="band"><div class="wrap grid">
+<aside class="side">
+ <div class="panel">
+<style>
+.wh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.wh h2{margin:0}
+.btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;white-space:nowrap}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.wc{border-top:1px solid var(--line);padding:10px 0}
+.wr{display:flex;align-items:center;gap:10px}.wr .nm{flex:1;font-weight:600;line-height:1.3}.wr .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px;line-height:1;flex:none}
+.rem{margin-top:8px;border-radius:10px;padding:10px 12px;font-size:14px;background:var(--soft)}
+.rem.ask{background:var(--field);color:var(--fink)}.rem.no{border:1px solid var(--bad)}
+.rem p{margin:0 0 6px}.rem .acts{display:flex;flex-wrap:wrap;gap:6px}
+.rem .acts button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;font-size:13px;font-weight:600}
+.rem .acts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.linkb{border:0;background:none;padding:0;text-decoration:underline;font-size:13px;color:inherit;min-height:24px}
+#picker{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--soft)}
+.pl{display:grid;gap:4px;max-height:360px;overflow:auto;margin-top:8px}
+.pi{display:flex;align-items:center;gap:10px;padding:6px 4px}.pi .nm{flex:1;font-size:14px;line-height:1.3}.pi .nm small{display:block;color:var(--mute);font-size:12px}
+.pi button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--ink);background:var(--bg);font-size:13px;font-weight:600}
+.pi button:disabled{border-color:var(--line);color:var(--mute);cursor:default}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--field);color:var(--fink);margin-left:4px;font-weight:600}
+#remind:empty{display:none}#remind{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:var(--field);color:var(--fink);font-size:14px}
+</style>
+  <div class="wh"><h2>Your wallet</h2><button class="btn" id="addBtn" aria-expanded="false" aria-controls="picker">+ Add card</button></div>
+  <div id="picker" hidden>
+   <label class="f" for="pq" style="margin-top:0">Find a card</label>
+   <input id="pq" type="text" placeholder="Sapphire, Gold, Venture…" autocomplete="off">
+   <div class="pl" id="plist"></div>
+   <button class="btn ghost" id="pdone" style="margin-top:10px">Done</button>
+  </div>
+  <div id="wallet"></div>
+  <p class="small mute" id="sync" style="margin:10px 0 0" aria-live="polite"></p>
+ </div>
+ <div class="panel">
+  <h2>The purchase</h2>
+  <div class="tabs" role="tablist">
+   <button role="tab" id="tabM" aria-selected="true">Merchant</button>
+   <button role="tab" id="tabC" aria-selected="false">Category</button>
+  </div>
+  <div id="paneM">
+   <label class="f" for="q">Search merchants</label>
+   <div class="combo">
+    <input id="q" type="text" placeholder="Type a merchant: Costco, Uber, Whole Foods…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res" aria-autocomplete="list">
+    <div class="results" id="res" role="listbox" hidden></div>
+   </div>
+  </div>
+  <div id="paneC" hidden>
+   <div class="chips" id="cats"></div>
+  </div>
+  <div id="ctx"></div>
+  <label class="f" for="amt">Amount</label>
+  <div class="amt"><span>$</span><input id="amt" type="number" min="0" step="1" value="100" inputmode="decimal"></div>
+ </div>
+ <details class="panel" id="settings">
+  <summary style="cursor:pointer;font-weight:600;min-height:28px">Point values</summary>
+  <p class="small mute">Cents each point is worth to you. Use about 1.0 for cash-out, 1.5–2.0 if you transfer to airlines and hotels.</p>
+  <div id="vals"></div>
+ </details>
+</aside>
+
+<main class="main">
+<style>
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.node{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.node b{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.node .v{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;line-height:1.2}
+.node .s{font-size:13px;color:var(--mute)}
+.node:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:10px;height:2px;background:var(--ink)}
+.rules:empty{display:none}.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;position:relative}
+.rule{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.rule h3{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:6px}
+.rule ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.rule li{display:flex;justify-content:space-between;gap:8px}
+.rule li span:last-child{font-weight:600;white-space:nowrap}
+.rule .no{color:var(--bad)}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.node:not(:last-child)::after{right:auto;left:24px;top:auto;bottom:-12px;width:2px;height:10px}}
+.win{background:var(--field);color:var(--fink);border-radius:16px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:22px}
+.win .lab{font-size:14px;font-weight:600;opacity:.75}
+.win .card{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:4px 0 6px}
+.win .why{font-size:15px}
+.win .big{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(40px,6vw,64px);line-height:1;text-align:right;white-space:nowrap}
+.win .big small{display:block;font-size:15px;font-weight:500;margin-top:6px}
+@media(max-width:600px){.win{grid-template-columns:minmax(0,1fr)}.win .big{text-align:left}}
+</style>
+ <div id="remind" role="status"></div>
+ <section aria-label="Routing pipeline">
+  <div class="flow" id="flow"></div>
+  <div class="rules" id="rules"></div>
+ </section>
+ <section class="win" id="win" aria-live="polite"></section>
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+td.rk{font-family:"Space Grotesk",sans-serif;font-weight:700;width:2.5em}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px}.bar i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+tr.top .bar i{background:#1f9d5b}
+tr.out td{color:var(--mute)}tr.out .why{color:var(--bad)}
+.why{font-size:13px;color:var(--mute)}
+.cn{font-weight:600}.via{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);margin-left:4px;white-space:nowrap}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){.stack td.rk{padding-inline-start:0}.stack td.rk::before{display:none}}
+</style>
+ <h2>All your cards, ranked</h2>
+ <table class="stack"><thead><tr><th>#</th><th>Card</th><th class="r">Earns</th><th class="r">Return</th><th class="r">Value</th></tr></thead><tbody id="rank"></tbody></table>
+ <button class="btn ghost" id="moreBtn" hidden style="margin-top:10px">Show all</button>
+ <p class="small mute" id="portalNote" hidden>For flights, hotels and car rentals, each card appears twice when the rate differs: once booked direct and once through its own issuer's travel site. Travel-site prices can differ from booking direct, and hotel stays booked through them usually don't earn hotel loyalty points or elite perks.</p>
+ <p class="small mute">Value = multiplier × point value × amount. Spending caps are noted but not tracked against your year-to-date spend.</p>
+</main>
+</div></div>
+
+<footer class="band"><div class="wrap small mute">
+<p style="margin:0 0 6px"><b>Rewards only, not financial advice.</b> Card terms change, so check the issuer before a big purchase. <span id="ver"></span> Merchant codes are typical; a merchant's actual code can differ by location or payment processor. Confirm with your issuer before relying on a bonus.</p>
+<details><summary style="cursor:pointer;min-height:28px">Sources for each card</summary><ul id="srcs" style="padding-left:18px"></ul></details>
+</div></footer>
+
+<script>
+{
+const ISS={chase:{n:'Chase',c:'#1a5cff'},amex:{n:'Amex',c:'#2b8a6a'},citi:{n:'Citi',c:'#d2232a'},c1:{n:'Capital One',c:'#d06a1f'},disc:{n:'Discover',c:'#e8730c'}};
+const CUR={ur:'Chase Ultimate Rewards',mr:'Amex Membership Rewards',ty:'Citi ThankYou',c1:'Capital One miles'};
+const CATS={dining:'Dining',grocery:'Supermarkets',wholesale:'Wholesale clubs',superstore:'Discount superstores',gas:'Gas stations',ev:'EV charging',drugstore:'Drugstores',streaming:'Streaming',entertainment:'Entertainment',transit:'Transit & rideshare',airline:'Flights',hotel:'Hotels',car:'Car rentals',travel:'Other travel',online:'Online retail',utilities:'Utilities & phone',dept:'Department stores',general:'Everything else'};
+const CH={direct:'Direct',chase:'Chase Travel',amex:'Amex Travel',citi:'Citi Travel',c1:'Capital One Travel'};
+const PORTAL={chase:'chase',amex:'amex',citi:'citi',c1:'c1',disc:'c1'};
+const BOOKABLE=['airline','hotel','car'];
+const TRAVEL=['airline','hotel','car','travel','transit'];
+const M=[
+['costco','Costco (warehouse)',5300,'Wholesale clubs','wholesale',{acc:['Visa'],brand:'costco',accNote:'Costco U.S. warehouses take only Visa credit cards'}],
+['costcogas','Costco Gas',5542,'Automated fuel dispensers','gas',{acc:['Visa'],brand:'costco',accNote:'Costco gas takes only Visa credit cards'}],
+['sams',"Sam's Club",5300,'Wholesale clubs','wholesale'],
+['samsgas',"Sam's Club Gas",5542,'Automated fuel dispensers','gas'],
+['bjs',"BJ's Wholesale Club",5300,'Wholesale clubs','wholesale'],
+['walmart','Walmart',5310,'Discount stores','superstore'],
+['target','Target',5310,'Discount stores','superstore'],
+['wholefoods','Whole Foods Market',5411,'Grocery stores & supermarkets','grocery',{brand:'wholefoods'}],
+['amazonfresh','Amazon Fresh',5411,'Grocery stores & supermarkets','grocery',{brand:'amazon'}],
+['traderjoes',"Trader Joe's",5411,'Grocery stores & supermarkets','grocery'],
+['safeway','Safeway',5411,'Grocery stores & supermarkets','grocery'],
+['kroger','Kroger',5411,'Grocery stores & supermarkets','grocery'],
+['albertsons','Albertsons',5411,'Grocery stores & supermarkets','grocery'],
+['vons','Vons',5411,'Grocery stores & supermarkets','grocery'],
+['ralphs','Ralphs',5411,'Grocery stores & supermarkets','grocery'],
+['publix','Publix',5411,'Grocery stores & supermarkets','grocery'],
+['heb','H-E-B',5411,'Grocery stores & supermarkets','grocery'],
+['wegmans','Wegmans',5411,'Grocery stores & supermarkets','grocery'],
+['aldi','Aldi',5411,'Grocery stores & supermarkets','grocery'],
+['sprouts','Sprouts Farmers Market',5411,'Grocery stores & supermarkets','grocery'],
+['lucky','Lucky Supermarkets',5411,'Grocery stores & supermarkets','grocery'],
+['stopshop','Stop & Shop',5411,'Grocery stores & supermarkets','grocery'],
+['giant','Giant Food',5411,'Grocery stores & supermarkets','grocery'],
+['harristeeter','Harris Teeter',5411,'Grocery stores & supermarkets','grocery'],
+['hyvee','Hy-Vee',5411,'Grocery stores & supermarkets','grocery'],
+['ranch99','99 Ranch Market',5411,'Grocery stores & supermarkets','grocery'],
+['hmart','H Mart',5411,'Grocery stores & supermarkets','grocery'],
+['foodmaxx','FoodMaxx',5411,'Grocery stores & supermarkets','grocery'],
+['smartfinal','Smart & Final',5411,'Grocery stores & supermarkets','grocery'],
+['nob','Nob Hill Foods',5411,'Grocery stores & supermarkets','grocery'],
+['restaurant','Sit-down restaurant',5812,'Eating places & restaurants','dining'],
+['mcdonalds',"McDonald's",5814,'Fast food restaurants','dining'],
+['starbucks','Starbucks',5814,'Fast food restaurants','dining'],
+['chipotle','Chipotle',5814,'Fast food restaurants','dining'],
+['chickfila','Chick-fil-A',5814,'Fast food restaurants','dining'],
+['tacobell','Taco Bell',5814,'Fast food restaurants','dining'],
+['wendys',"Wendy's",5814,'Fast food restaurants','dining'],
+['burgerking','Burger King',5814,'Fast food restaurants','dining'],
+['subway','Subway',5814,'Fast food restaurants','dining'],
+['panera','Panera Bread',5814,'Fast food restaurants','dining'],
+['dunkin',"Dunkin'",5814,'Fast food restaurants','dining'],
+['dominos',"Domino's",5814,'Fast food restaurants','dining'],
+['pizzahut','Pizza Hut',5814,'Fast food restaurants','dining'],
+['papajohns',"Papa John's",5814,'Fast food restaurants','dining'],
+['littlecaesars','Little Caesars',5814,'Fast food restaurants','dining'],
+['pandaexpress','Panda Express',5814,'Fast food restaurants','dining'],
+['innout','In-N-Out Burger',5814,'Fast food restaurants','dining'],
+['fiveguys','Five Guys',5814,'Fast food restaurants','dining'],
+['shakeshack','Shake Shack',5814,'Fast food restaurants','dining'],
+['sweetgreen','Sweetgreen',5814,'Fast food restaurants','dining'],
+['cava','Cava',5814,'Fast food restaurants','dining'],
+['dutchbros','Dutch Bros',5814,'Fast food restaurants','dining'],
+['peets',"Peet's Coffee",5814,'Fast food restaurants','dining'],
+['philz','Philz Coffee',5814,'Fast food restaurants','dining'],
+['bluebottle','Blue Bottle Coffee',5814,'Fast food restaurants','dining'],
+['jackinthebox','Jack in the Box',5814,'Fast food restaurants','dining'],
+['popeyes','Popeyes',5814,'Fast food restaurants','dining'],
+['kfc','KFC',5814,'Fast food restaurants','dining'],
+['sonic','Sonic Drive-In',5814,'Fast food restaurants','dining'],
+['canes',"Raising Cane's",5814,'Fast food restaurants','dining'],
+['wingstop','Wingstop',5814,'Fast food restaurants','dining'],
+['jerseymikes',"Jersey Mike's",5814,'Fast food restaurants','dining'],
+['jimmyjohns',"Jimmy John's",5814,'Fast food restaurants','dining'],
+['timhortons','Tim Hortons',5814,'Fast food restaurants','dining'],
+['olivegarden','Olive Garden',5812,'Eating places & restaurants','dining'],
+['cheesecake','The Cheesecake Factory',5812,'Eating places & restaurants','dining'],
+['applebees',"Applebee's",5812,'Eating places & restaurants','dining'],
+['chilis',"Chili's",5812,'Eating places & restaurants','dining'],
+['ihop','IHOP',5812,'Eating places & restaurants','dining'],
+['dennys',"Denny's",5812,'Eating places & restaurants','dining'],
+['bww','Buffalo Wild Wings',5812,'Eating places & restaurants','dining'],
+['pfchangs',"P.F. Chang's",5812,'Eating places & restaurants','dining'],
+['texasroadhouse','Texas Roadhouse',5812,'Eating places & restaurants','dining'],
+['davebusters',"Dave & Buster's",5812,'Eating places & restaurants','dining'],
+['doordash','DoorDash',5814,'Fast food restaurants','dining'],
+['ubereats','Uber Eats',5814,'Fast food restaurants','dining'],
+['grubhub','Grubhub',5814,'Fast food restaurants','dining'],
+['caviar','Caviar',5814,'Fast food restaurants','dining'],
+['shell','Shell',5541,'Service stations','gas'],
+['chevron','Chevron',5541,'Service stations','gas'],
+['exxon','Exxon',5541,'Service stations','gas'],
+['mobil','Mobil',5541,'Service stations','gas'],
+['bp','BP',5541,'Service stations','gas'],
+['arco','ARCO',5541,'Service stations','gas'],
+['p76','76',5541,'Service stations','gas'],
+['valero','Valero',5541,'Service stations','gas'],
+['speedway','Speedway',5541,'Service stations','gas'],
+['circlek','Circle K',5541,'Service stations','gas'],
+['wawa','Wawa',5541,'Service stations','gas'],
+['sheetz','Sheetz',5541,'Service stations','gas'],
+['quiktrip','QuikTrip',5541,'Service stations','gas'],
+['marathon','Marathon',5541,'Service stations','gas'],
+['sunoco','Sunoco',5541,'Service stations','gas'],
+['phillips66','Phillips 66',5541,'Service stations','gas'],
+['caseys',"Casey's",5541,'Service stations','gas'],
+['bucees',"Buc-ee's",5541,'Service stations','gas'],
+['tesla','Tesla Supercharger',5552,'EV charging','ev'],
+['chargepoint','ChargePoint',5552,'EV charging','ev'],
+['electrifyamerica','Electrify America',5552,'EV charging','ev'],
+['evgo','EVgo',5552,'EV charging','ev'],
+['cvs','CVS Pharmacy',5912,'Drug stores & pharmacies','drugstore'],
+['walgreens','Walgreens',5912,'Drug stores & pharmacies','drugstore'],
+['duanereade','Duane Reade',5912,'Drug stores & pharmacies','drugstore'],
+['amazonpharmacy','Amazon Pharmacy',5912,'Drug stores & pharmacies','drugstore',{brand:'amazon'}],
+['netflix','Netflix',4899,'Cable, satellite & streaming','streaming'],
+['hulu','Hulu',4899,'Cable, satellite & streaming','streaming'],
+['disneyplus','Disney+',4899,'Cable, satellite & streaming','streaming'],
+['max','HBO Max',4899,'Cable, satellite & streaming','streaming'],
+['peacock','Peacock',4899,'Cable, satellite & streaming','streaming'],
+['paramountplus','Paramount+',4899,'Cable, satellite & streaming','streaming'],
+['youtubepremium','YouTube Premium',5815,'Digital goods: media','streaming'],
+['youtubetv','YouTube TV',4899,'Cable, satellite & streaming','streaming'],
+['spotify','Spotify',5815,'Digital goods: media','streaming'],
+['applemusic','Apple Music',5815,'Digital goods: media','streaming'],
+['appletv','Apple TV+',5815,'Digital goods: media','streaming'],
+['primevideo','Prime Video',5815,'Digital goods: media','streaming',{brand:'amazon'}],
+['siriusxm','SiriusXM',4899,'Cable, satellite & streaming','streaming'],
+['pandora','Pandora',5815,'Digital goods: media','streaming'],
+['espnplus','ESPN+',4899,'Cable, satellite & streaming','streaming'],
+['amc','AMC Theatres',7832,'Motion picture theaters','entertainment'],
+['regal','Regal Cinemas',7832,'Motion picture theaters','entertainment'],
+['cinemark','Cinemark',7832,'Motion picture theaters','entertainment'],
+['fandango','Fandango',7832,'Motion picture theaters','entertainment'],
+['ticketmaster','Ticketmaster',7922,'Ticket agencies & theatrical producers','entertainment'],
+['livenation','Live Nation',7922,'Ticket agencies & theatrical producers','entertainment'],
+['stubhub','StubHub',7922,'Ticket agencies & theatrical producers','entertainment'],
+['seatgeek','SeatGeek',7922,'Ticket agencies & theatrical producers','entertainment'],
+['disneyland','Disneyland Resort',7996,'Amusement parks & attractions','entertainment'],
+['universal','Universal Studios',7996,'Amusement parks & attractions','entertainment'],
+['sixflags','Six Flags',7996,'Amusement parks & attractions','entertainment'],
+['uber','Uber (rides)',4121,'Taxicabs & rideshare','transit'],
+['lyft','Lyft',4121,'Taxicabs & rideshare','transit',{brand:'lyft'}],
+['waymo','Waymo',4121,'Taxicabs & rideshare','transit'],
+['caltrain','Caltrain / BART / Clipper',4111,'Local commuter transport','transit'],
+['mta','MTA (NYC subway & bus)',4111,'Local commuter transport','transit'],
+['amtrak','Amtrak',4112,'Passenger railways','transit'],
+['greyhound','Greyhound',4131,'Bus lines','transit'],
+['fastrak','FasTrak tolls',4784,'Tolls & bridge fees','transit'],
+['ezpass','E-ZPass tolls',4784,'Tolls & bridge fees','transit'],
+['parkmobile','ParkMobile',7523,'Parking lots & garages','transit'],
+['spothero','SpotHero',7523,'Parking lots & garages','transit'],
+['united','United Airlines',4511,'Airlines & air carriers','airline'],
+['delta','Delta Air Lines',4511,'Airlines & air carriers','airline'],
+['american','American Airlines',4511,'Airlines & air carriers','airline'],
+['southwest','Southwest Airlines',4511,'Airlines & air carriers','airline'],
+['alaska','Alaska Airlines',4511,'Airlines & air carriers','airline'],
+['jetblue','JetBlue',4511,'Airlines & air carriers','airline'],
+['spirit','Spirit Airlines',4511,'Airlines & air carriers','airline'],
+['frontier','Frontier Airlines',4511,'Airlines & air carriers','airline'],
+['hawaiian','Hawaiian Airlines',4511,'Airlines & air carriers','airline'],
+['aircanada','Air Canada',4511,'Airlines & air carriers','airline'],
+['britishairways','British Airways',4511,'Airlines & air carriers','airline'],
+['lufthansa','Lufthansa',4511,'Airlines & air carriers','airline'],
+['emirates','Emirates',4511,'Airlines & air carriers','airline'],
+['airfrance','Air France',4511,'Airlines & air carriers','airline'],
+['jal','Japan Airlines',4511,'Airlines & air carriers','airline'],
+['ana','ANA (All Nippon Airways)',4511,'Airlines & air carriers','airline'],
+['singapore','Singapore Airlines',4511,'Airlines & air carriers','airline'],
+['cathay','Cathay Pacific',4511,'Airlines & air carriers','airline'],
+['qatar','Qatar Airways',4511,'Airlines & air carriers','airline'],
+['eva','EVA Air',4511,'Airlines & air carriers','airline'],
+['korean','Korean Air',4511,'Airlines & air carriers','airline'],
+['marriott','Marriott',7011,'Hotels & lodging','hotel'],
+['hilton','Hilton',7011,'Hotels & lodging','hotel'],
+['hyatt','Hyatt',7011,'Hotels & lodging','hotel'],
+['ihg','IHG / Holiday Inn',7011,'Hotels & lodging','hotel'],
+['wyndham','Wyndham',7011,'Hotels & lodging','hotel'],
+['choice','Choice Hotels',7011,'Hotels & lodging','hotel'],
+['bestwestern','Best Western',7011,'Hotels & lodging','hotel'],
+['fourseasons','Four Seasons',7011,'Hotels & lodging','hotel'],
+['radisson','Radisson',7011,'Hotels & lodging','hotel'],
+['accor','Accor (Sofitel, Novotel)',7011,'Hotels & lodging','hotel'],
+['motel6','Motel 6',7011,'Hotels & lodging','hotel'],
+['hertz','Hertz',7512,'Car rental agencies','car'],
+['enterprise','Enterprise Rent-A-Car',7512,'Car rental agencies','car'],
+['avis','Avis',7512,'Car rental agencies','car'],
+['budget','Budget',7512,'Car rental agencies','car'],
+['national','National Car Rental',7512,'Car rental agencies','car'],
+['alamo','Alamo',7512,'Car rental agencies','car'],
+['sixt','Sixt',7512,'Car rental agencies','car'],
+['airbnb','Airbnb',4722,'Travel agencies','travel',{brand:'airbnb'}],
+['vrbo','Vrbo',4722,'Travel agencies','travel',{brand:'vrbo'}],
+['expedia','Expedia',4722,'Travel agencies','travel'],
+['bookingcom','Booking.com',4722,'Travel agencies','travel'],
+['priceline','Priceline',4722,'Travel agencies','travel'],
+['hotelscom','Hotels.com',4722,'Travel agencies','travel'],
+['tripcom','Trip.com',4722,'Travel agencies','travel'],
+['carnival','Carnival Cruise Line',4411,'Cruise lines','travel'],
+['royalcaribbean','Royal Caribbean',4411,'Cruise lines','travel'],
+['ncl','Norwegian Cruise Line',4411,'Cruise lines','travel'],
+['amazon','Amazon.com',5999,'Miscellaneous retail','online',{brand:'amazon'}],
+['audible','Audible',5942,'Book stores','online',{brand:'amazon'}],
+['ebay','eBay',5999,'Miscellaneous retail','online'],
+['etsy','Etsy',5999,'Miscellaneous retail','online'],
+['temu','Temu',5964,'Direct marketing: catalog','online'],
+['shein','Shein',5964,'Direct marketing: catalog','online'],
+['macys',"Macy's",5311,'Department stores','dept'],
+['nordstrom','Nordstrom',5311,'Department stores','dept'],
+['kohls',"Kohl's",5311,'Department stores','dept'],
+['jcpenney','JCPenney',5311,'Department stores','dept'],
+['dillards',"Dillard's",5311,'Department stores','dept'],
+['bloomingdales',"Bloomingdale's",5311,'Department stores','dept'],
+['neiman','Neiman Marcus',5311,'Department stores','dept'],
+['saks','Saks Fifth Avenue',5311,'Department stores','dept'],
+['att','AT&T',4814,'Telecommunication services','utilities'],
+['verizon','Verizon',4814,'Telecommunication services','utilities'],
+['tmobile','T-Mobile',4814,'Telecommunication services','utilities'],
+['googlefi','Google Fi',4814,'Telecommunication services','utilities'],
+['xfinity','Comcast Xfinity',4899,'Cable, satellite & streaming','utilities'],
+['spectrum','Spectrum',4899,'Cable, satellite & streaming','utilities'],
+['pge','PG&E',4900,'Utilities: electric, gas, water','utilities'],
+['sce','Southern California Edison',4900,'Utilities: electric, gas, water','utilities'],
+['conedison','Con Edison',4900,'Utilities: electric, gas, water','utilities'],
+['homedepot','Home Depot',5200,'Home supply warehouse stores','general'],
+['lowes',"Lowe's",5200,'Home supply warehouse stores','general'],
+['acehardware','Ace Hardware',5251,'Hardware stores','general'],
+['ikea','IKEA',5712,'Furniture stores','general'],
+['wayfair','Wayfair',5712,'Furniture stores','general'],
+['bestbuy','Best Buy',5732,'Electronics stores','general'],
+['apple','Apple Store',5732,'Electronics stores','general'],
+['applecom','Apple.com / App Store',5818,'Digital goods: multi-category','general'],
+['googleplay','Google Play',5818,'Digital goods: multi-category','general'],
+['microsoft','Microsoft',5734,'Computer software stores','general'],
+['steam','Steam',5816,'Digital goods: games','general'],
+['playstation','PlayStation Store',5816,'Digital goods: games','general'],
+['nintendo','Nintendo eShop',5816,'Digital goods: games','general'],
+['nike','Nike',5661,'Shoe stores','general'],
+['gap','Gap',5651,'Family clothing stores','general'],
+['oldnavy','Old Navy',5651,'Family clothing stores','general'],
+['uniqlo','Uniqlo',5651,'Family clothing stores','general'],
+['zara','Zara',5691,"Men's & women's clothing",'general'],
+['hm','H&M',5651,'Family clothing stores','general'],
+['tjmaxx','TJ Maxx',5651,'Family clothing stores','general'],
+['marshalls','Marshalls',5651,'Family clothing stores','general'],
+['ross','Ross Dress for Less',5651,'Family clothing stores','general'],
+['sephora','Sephora',5977,'Cosmetic stores','general'],
+['ulta','Ulta Beauty',5977,'Cosmetic stores','general'],
+['dicks',"Dick's Sporting Goods",5941,'Sporting goods stores','general'],
+['rei','REI',5941,'Sporting goods stores','general'],
+['petco','Petco',5995,'Pet shops & pet food','general'],
+['petsmart','PetSmart',5995,'Pet shops & pet food','general'],
+['chewy','Chewy',5995,'Pet shops & pet food','general'],
+['staples','Staples',5943,'Office supply stores','general'],
+['officedepot','Office Depot',5943,'Office supply stores','general'],
+['michaels','Michaels',5945,'Hobby, toy & game stores','general'],
+['barnesnoble','Barnes & Noble',5942,'Book stores','general'],
+['dollartree','Dollar Tree',5331,'Variety stores','general'],
+['dollargeneral','Dollar General',5331,'Variety stores','general'],
+['seveneleven','7-Eleven',5499,'Convenience & specialty food','general'],
+['equinox','Equinox',7997,'Clubs & fitness centers','general'],
+['planetfitness','Planet Fitness',7997,'Clubs & fitness centers','general'],
+['fitness24','24 Hour Fitness',7997,'Clubs & fitness centers','general'],
+['usps','USPS',9402,'Postal services','general'],
+['ups','UPS Store',4215,'Courier services','general'],
+['fedex','FedEx',4215,'Courier services','general'],
+['geico','GEICO',6300,'Insurance','general']
+
+].map(([id,n,mcc,md,cat,o])=>({id,n,mcc,md,cat,...(o||{})}));
+
+let CARDS=[],CAL={},META={};
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const QD=new Date(),QK=QD.getFullYear()+'Q'+(Math.floor(QD.getMonth()/3)+1);
+const capTxt=c=>c?` (${c.amount>=1000?'$'+(c.amount/1000)+'k':'$'+c.amount}/${c.period==='year'?'yr':'quarter'} cap${c.shared?' on '+c.shared:''})`:'';
+function matchWhen(w,c){
+ if(!w)return true;
+ if(w.cat&&!w.cat.includes(c.cat))return false;
+ if(w.channel&&!(c.ch&&w.channel.includes(c.ch)))return false;
+ if(w.brand&&!(c.m&&w.brand.includes(c.m.brand)))return false;
+ if(w.online&&!c.online)return false;
+ if(w.night&&!c.night)return false;
+ return true;
+}
+function earn(k,c,rot){
+ const r=k.rules.find(r=>matchWhen(r.when,c));
+ let x=r?r.rate:k.base,why=r?r.note+capTxt(r.cap):(k.baseNote||(TRAVEL.includes(c.cat)?'Base rate (no travel bonus on this card)':'Base rate'));
+ if(k.rot&&rot.includes(c.cat)){const R=k.rot,cap=capTxt((CAL[R.calendar]||{}).cap);
+  if(R.mode==='add'){why=(r&&x>k.base?`${xs(x)} ${r.note.toLowerCase()} + ${R.bonus}x quarterly bonus`:'Quarterly 5% category')+cap;x+=R.bonus}
+  else if(R.rate>x){x=R.rate;why='Quarterly 5% category'+cap}}
+ return[x,why];
+}
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('cw-'+k));return v??d}catch(e){return d}};
+const SYNC=['wallet','vals','act2','man','portal'];
+let cloud=null,cloudTimer=null,cloudBusy=Promise.resolve();
+const hadLocal=(()=>{try{return localStorage.getItem('cw-wallet')!==null}catch(e){return false}})();
+const save=(k,v)=>{try{localStorage.setItem('cw-'+k,JSON.stringify(v))}catch(e){};if(SYNC.includes(k))scheduleCloud()};
+const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+n.toFixed(2);
+const xs=x=>(Number.isInteger(x)?x:x.toFixed(1))+'x';
+const cpp=card=>card.cur==='cash'?1:(+S.vals[card.cur]||1);
+
+const qlab=QK.replace(/(\d+)Q(\d)/,'Q$2 $1');
+const ast=id=>S.act[id+':'+QK];
+const calQ=k=>((CAL[k.rot.calendar]||{}).quarters||{})[QK];
+const calCats=k=>{const e=calQ(k);return e?e.cats:(S.man[k.id]||[])};
+const cname=k=>`${ISS[k.iss].n} ${k.n}`;
+function remBox(k){
+ const id=k.id,e=calQ(k),st=ast(id),arr=S.man[id]||[];
+ const qc=Object.entries(CATS).filter(([c])=>!['general','airline','hotel','car','travel'].includes(c));
+ const what=e?`<b>${qlab} 5% categories:</b> ${esc(e.label)}`:`<b>${qlab} 5% categories</b> aren't loaded yet. Pick them from ${ISS[k.iss].n}'s calendar:<div class="chips" style="margin:6px 0">${qc.map(([c,v])=>`<button class="chip" data-man="${id}" data-c="${c}" aria-pressed="${arr.includes(c)}">${v}</button>`).join('')}</div>`;
+ const by=e&&e.activateBy?` Activate by ${esc(e.activateBy)}.`:'';
+ if(st==='yes')return`<div class="rem"><p>${what}</p><p>✓ Activated for ${qlab}. <button class="linkb" data-act="${id}" data-v="">Change</button></p></div>`;
+ if(st==='no')return`<div class="rem no"><p>${what}</p><p>Not activated, so WhichCard isn't counting the 5%. Activate in the ${ISS[k.iss].n} app or website.${by}</p><div class="acts"><button data-act="${id}" data-v="yes">I've activated now</button></div></div>`;
+ return`<div class="rem ask"><p>${what}${by}</p><p>The 5% only applies after you activate it each quarter. Have you activated ${qlab}?</p><div class="acts"><button data-act="${id}" data-v="yes">Yes, activated</button><button data-act="${id}" data-v="no">Not yet</button></div></div>`;
+}
+function renderWallet(){
+ const held=CARDS.filter(k=>S.wallet.includes(k.id));
+ $('wallet').innerHTML=held.length?held.map(k=>`<div class="wc"><div class="wr"><i class="dot" style="background:${ISS[k.iss].c}"></i><div class="nm">${cname(k)}<small>${k.net} · ${k.fee?'$'+k.fee+' annual fee':'No annual fee'}</small></div><button class="x" data-rm="${k.id}" aria-label="Remove ${cname(k)}">×</button></div>${k.rot?remBox(k):''}</div>`).join('')
+  :'<p class="mute" style="margin:4px 0 0">No cards yet. Use <b>+ Add card</b> to put the cards you carry in your wallet.</p>';
+ $('addBtn').setAttribute('aria-expanded',S.pick);$('picker').hidden=!S.pick;
+ if(S.pick)renderPicker();
+ const pend=held.filter(k=>k.rot&&ast(k.id)!=='yes');
+ $('remind').innerHTML=pend.length?pend.map(k=>ast(k.id)==='no'?`<b>${cname(k)}:</b> ${qlab} categories not activated, so the 5% isn't counted.`:`<b>${cname(k)}:</b> have you activated the ${qlab} 5% categories? Confirm in your wallet.`).join('<br>'):'';
+}
+function renderPicker(){
+ const t=S.pq.trim().toLowerCase();
+ $('plist').innerHTML=Object.entries(ISS).map(([ik,v])=>{
+  const ks=CARDS.filter(k=>k.iss===ik&&(!t||cname(k).toLowerCase().includes(t)));
+  return ks.length?`<div class="iss"><i class="dot" style="background:${v.c}"></i>${v.n}</div>`+ks.map(k=>{const h=S.wallet.includes(k.id);return`<div class="pi"><div class="nm">${k.n}${k.rot?'<span class="tag">Rotating 5%</span>':''}<small>${k.net} · ${k.fee?'$'+k.fee+'/yr':'$0'}</small></div><button data-add="${k.id}" ${h?'disabled':''}>${h?'Added':'Add'}</button></div>`}).join(''):'';
+ }).join('')||'<p class="small mute">No card matches.</p>';
+}
+function renderSearch(){
+ const t=S.search.trim().toLowerCase(),box=$('res'),open=S.open&&!!t;
+ $('q').setAttribute('aria-expanded',open);box.hidden=!open;
+ if(!open){S.hits=[];return}
+ const score=m=>{const n=m.n.toLowerCase();return n.startsWith(t)?0:n.split(/[\s(/']+/).some(w=>w.startsWith(t))?1:n.includes(t)?2:String(m.mcc).startsWith(t)?3:CATS[m.cat].toLowerCase().includes(t)?4:9};
+ S.hits=M.map(m=>[m,score(m)]).filter(x=>x[1]<9).sort((x,y)=>x[1]-y[1]).slice(0,10).map(x=>x[0]);
+ if(S.hi>=S.hits.length)S.hi=0;
+ box.innerHTML=S.hits.length?S.hits.map((m,i)=>`<button role="option" id="opt-${m.id}" data-m="${m.id}" aria-selected="${i===S.hi}" tabindex="-1"><span>${m.n}</span><span>${CATS[m.cat]}</span></button>`).join(''):'<p class="small mute">No match. Try the Category tab instead.</p>';
+}
+function pickMerchant(id){S.mid=id;S.more=false;S.open=false;S.search='';$('q').value=M.find(m=>m.id===id).n;renderSearch();renderCtx();render()}
+function renderCats(){$('cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${k===S.cat}">${v}</button>`).join('')}
+function curCat(){return S.mode==='m'?M.find(m=>m.id===S.mid).cat:S.cat}
+function citiNightNow(){
+ try{const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date());
+  const wd=f.find(x=>x.type==='weekday').value,h=+f.find(x=>x.type==='hour').value;
+  return(wd==='Fri'&&h>=18)||(wd==='Sat'&&(h<6||h>=18))||(wd==='Sun'&&h<6)}catch(e){return false}
+}
+const needs=(flag,cat)=>CARDS.some(k=>S.wallet.includes(k.id)&&k.rules.some(r=>r.when&&r.when[flag]&&(!r.when.cat||r.when.cat.includes(cat))));
+const holders=(flag,cat)=>CARDS.filter(k=>S.wallet.includes(k.id)&&k.rules.some(r=>r.when&&r.when[flag]&&(!r.when.cat||r.when.cat.includes(cat)))).map(cname).join(', ');
+function renderCtx(){
+ const cat=curCat();let h='';
+ if(BOOKABLE.includes(cat))h+=`<label class="tog"><input type="checkbox" id="portal" ${S.portal?'checked':''}> Include booking through card travel sites</label><p class="small mute" style="margin:-6px 0 0">Chase Travel, Amex Travel, Citi Travel and Capital One Travel. Turn off to rank booking direct only.</p>`;
+ if(needs('online',cat))h+=`<label class="tog"><input type="checkbox" id="online" ${S.online?'checked':''}> Online or delivery order</label><p class="small mute" style="margin:-6px 0 0">Matters for your ${esc(holders('online',cat))}.</p>`;
+ if(needs('night',cat)){const now=citiNightNow();h+=`<label class="tog"><input type="checkbox" id="night" ${S.night?'checked':''}> Friday or Saturday night (6pm–6am ET)</label><p class="small mute" style="margin:-6px 0 0">${now?'It\u2019s Citi Nights right now, so this is on.':'Set from the current time: not Citi Nights right now.'} Matters for your ${esc(holders('night',cat))}.</p>`}
+ $('ctx').innerHTML=h;
+}
+function renderSettings(){
+ $('vals').innerHTML=Object.entries(CUR).map(([k,v])=>`<label class="f" for="v-${k}">${v} (¢ per point)</label><input type="number" id="v-${k}" data-val="${k}" step="0.1" min="0" value="${S.vals[k]}">`).join('');
+
+}
+
+function compute(){
+ const m=S.mode==='m'?M.find(x=>x.id===S.mid):null;
+ const cat=m?m.cat:S.cat;
+ const c={cat,m,ch:BOOKABLE.includes(cat)?'direct':null,online:S.online,night:S.night};
+ const rows=CARDS.filter(k=>S.wallet.includes(k.id)).flatMap(k=>{
+  if(m&&m.acc&&!m.acc.includes(k.net))return{k,out:true,why:m.accNote||`${k.net} not accepted here`,x:0,v:0};
+  const one=cc=>{let x,why,flag='';
+   if(k.rot){const st=ast(k.id),cats=calCats(k),inQ=cats.includes(cat);
+    [x,why]=earn(k,cc,st==='no'?[]:cats);
+    if(inQ&&st==='no'){const alt=earn(k,cc,cats)[0];flag=`Activate ${qlab} categories to earn ${k.cur==='cash'?alt+'%':xs(alt)}`}
+    else if(inQ&&!st)flag='Assumes you activated this quarter. Confirm in your wallet';
+   }else[x,why]=earn(k,cc,[]);
+   return{x,why,flag}};
+  const row=(o,via,same)=>{const r=o.x*cpp(k);return{k,...o,via,same,r,v:r/100*S.amt}};
+  const d=one(c);
+  if(!c.ch)return[row(d,null)];
+  if(!S.portal)return[row(d,'direct')];
+  const p=PORTAL[k.iss],viaP=one({...c,ch:p});
+  return viaP.x===d.x?[row(d,'direct',p)]:[row(viaP,p),row(d,'direct')];
+ });
+ const portal=r=>r.via&&r.via!=='direct'?1:0;
+ rows.sort((a,b)=>(a.out-b.out)||(Math.abs(b.v-a.v)>1e-9?b.v-a.v:0)||(portal(a)-portal(b))||(a.k.fee-b.k.fee));
+ return{m,c,rows};
+}
+
+const howTxt=r=>r.via?(r.via==='direct'?'Book direct':'Book through '+CH[r.via]):'';
+const altTxt=r=>r.same?`Same rate through ${CH[r.same]}`:'';
+function render(){
+ const{m,c,rows}=compute();
+ const ok=rows.filter(r=>!r.out),best=ok[0];
+ $('flow').innerHTML=[
+  ['Merchant',m?m.n:'Any merchant',m?(m.acc?`Accepts ${m.acc.join(', ')} credit only`:'All major networks'):'Category picked directly'],
+  ['Merchant classification',m?`MCC ${m.mcc}`:'—',m?m.md:'No MCC lookup needed'],
+  ['Category',CATS[c.cat],[c.ch?'Compares booking direct vs. each card\u2019s travel site':'',c.cat==='grocery'&&S.online?'Online order':'',c.cat==='dining'&&S.night?'Fri/Sat night':''].filter(Boolean).join(' · ')||'Unified across issuers']
+ ].map(([b,v,s])=>`<div class="node"><b>${b}</b><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+ $('rules').innerHTML=Object.entries(ISS).map(([k,v])=>{
+  const rs=rows.filter(r=>r.k.iss===k);
+  if(!rs.length)return'';
+  return`<div class="rule"><h3><i class="dot" style="background:${v.c}"></i>${v.n} rules</h3><ul>${rs.map(r=>`<li><span>${r.k.n}${r.via?` <span class="mute">· ${r.via==='direct'?'direct':CH[r.via]}</span>`:''}</span><span class="${r.out?'no':''}">${r.out?'Not accepted':xs(r.x)}</span></li>`).join('')}</ul></div>`;
+ }).join('');
+ $('win').innerHTML=best?`<div><div class="lab">Use this card${best.via?' · '+howTxt(best):''}</div><div class="card">${ISS[best.k.iss].n} ${best.k.n}</div><div class="why">${xs(best.x)} · ${best.why}${best.flag?`<br><b>${best.flag}</b>`:''}</div></div><div class="big">${best.r.toFixed(1)}%<small>${fmt(best.v)} back on ${fmt(S.amt)}</small></div>`
+  :`<div><div class="lab">No card fits</div><div class="card">${rows.length?'None of your cards are accepted here':'Add cards to your wallet'}</div><div class="why">${rows.length?'Pay another way, or add a card on the accepted network.':'Use + Add card to add the cards you carry.'}</div></div>`;
+ $('portalNote').hidden=!c.ch||!S.portal;
+ const max=Math.max(...ok.map(r=>r.r),1);
+ let i=0;
+ const LIM=5,shown=S.more?rows:rows.slice(0,LIM);
+ const mb=$('moreBtn');mb.hidden=rows.length<=LIM;mb.textContent=S.more?'Show top 5':`Show all ${rows.length}`;mb.setAttribute('aria-expanded',S.more);
+ $('rank').innerHTML=shown.map(r=>r.out
+  ?`<tr class="out"><td class="rk">—</td><td><div class="cn">${ISS[r.k.iss].n} ${r.k.n}</div><div class="why">${r.why}</div></td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>`
+  :`<tr class="${r===best?'top':''}"><td class="rk">${++i}</td><td><div class="cn">${ISS[r.k.iss].n} ${r.k.n}${r.via?` <span class="via">${howTxt(r)}</span>`:''}</div><div class="why">${r.why}${r.same?` · ${altTxt(r)}`:''}${r.flag?` · <b>${r.flag}</b>`:''} · ${r.k.cur==='cash'?'cash back':CUR[r.k.cur]+' at '+cpp(r.k)+'¢'}</div><div class="bar"><i style="width:${(r.r/max*100).toFixed(1)}%"></i></div></td><td class="r">${r.k.cur==='cash'?r.x+'%':xs(r.x)}</td><td class="r">${r.r.toFixed(2)}%</td><td class="r">${fmt(r.v)}</td></tr>`).join('')
+  ||'<tr><td colspan="5" class="mute">Your wallet is empty.</td></tr>';
+}
+function all(){renderWallet();renderSearch();renderCats();renderCtx();renderSettings();render()}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='moreBtn'){S.more=!S.more;render()}
+ else if(b.id==='addBtn'||b.id==='pdone'){S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus();else $('addBtn').focus()}
+ else if(b.dataset.add){const id=b.dataset.add;if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}renderWallet();renderCtx();render()}
+ else if(b.dataset.rm){S.wallet=S.wallet.filter(x=>x!==b.dataset.rm);save('wallet',S.wallet);renderWallet();renderCtx();render()}
+ else if(b.dataset.act){const k=b.dataset.act+':'+QK;if(b.dataset.v)S.act[k]=b.dataset.v;else delete S.act[k];save('act2',S.act);renderWallet();render()}
+ else if(b.dataset.m){pickMerchant(b.dataset.m)}
+ else if(b.dataset.cat){S.cat=b.dataset.cat;S.more=false;renderCats();renderCtx();render()}
+ else if(b.dataset.man){const id=b.dataset.man,c=b.dataset.c,a=S.man[id]||[];S.man[id]=a.includes(c)?a.filter(x=>x!==c):[...a,c];save('man',S.man);renderWallet();render()}
+ else if(b.id==='tabM'||b.id==='tabC'){S.mode=b.id==='tabM'?'m':'c';$('tabM').setAttribute('aria-selected',S.mode==='m');$('tabC').setAttribute('aria-selected',S.mode==='c');$('paneM').hidden=S.mode!=='m';$('paneC').hidden=S.mode!=='c';renderCtx();render()}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='online'){S.online=e.target.checked;render()}
+ if(e.target.id==='night'){S.night=e.target.checked;render()}
+ if(e.target.id==='portal'){S.portal=e.target.checked;save('portal',S.portal);render()}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){S.search=t.value;S.open=true;S.hi=0;renderSearch()}
+ if(t.id==='pq'){S.pq=t.value;renderPicker()}
+ if(t.id==='amt'){S.amt=Math.max(0,+t.value||0);render()}
+ if(t.dataset.val){S.vals[t.dataset.val]=Math.max(0,+t.value||0);save('vals',S.vals);render()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.id!=='q')return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!S.open||!S.hits.length)return;e.preventDefault();S.hi=(S.hi+(e.key==='ArrowDown'?1:-1)+S.hits.length)%S.hits.length;renderSearch();{const o=$('opt-'+S.hits[S.hi].id);if(o&&o.scrollIntoView)o.scrollIntoView({block:'nearest'})}}
+ else if(e.key==='Enter'){if(S.open&&S.hits[S.hi]){e.preventDefault();pickMerchant(S.hits[S.hi].id)}}
+ else if(e.key==='Escape'){S.open=false;$('q').value=M.find(m=>m.id===S.mid).n;renderSearch()}
+});
+document.addEventListener('focusin',e=>{if(e.target.id==='q')e.target.select()});
+document.addEventListener('pointerdown',e=>{if(S.open&&!e.target.closest('.combo')){S.open=false;$('q').value=M.find(m=>m.id===S.mid).n;renderSearch()}});
+function boot(d){
+ if(!d||!Array.isArray(d.cards))throw new Error('cards.json is missing its cards list');
+ META=d;CAL=d.calendars||{};
+ CARDS=d.cards.filter(k=>ISS[k.issuer]).map(k=>({id:k.id,iss:k.issuer,n:k.name,net:k.network,cur:k.currency,fee:+k.annualFee||0,base:+k.base.rate,baseNote:k.base.note,rules:k.rules||[],rot:k.rotating&&CAL[k.rotating.calendar]?k.rotating:null,src:k.sources||[],ver:k.verifiedAt}));
+ const vd=new Date((d.verifiedAt||'')+'T12:00:00');
+ $('ver').textContent=isNaN(vd)?'':`Card rules last verified ${vd.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} against each issuer's product pages.`;
+ $('srcs').innerHTML=CARDS.map(k=>`<li>${esc(cname(k))}: ${k.src.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">source ${i+1}</a>`).join(', ')}${k.ver?` <span class="mute">(verified ${esc(k.ver)})</span>`:''}</li>`).join('');
+ $('q').value=M.find(m=>m.id===S.mid).n;
+ all();
+ connectCloud();
+}
+function setSync(t){const el=$('sync');if(el)el.textContent=t}
+function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,updatedAt:Date.now()}}
+function scheduleCloud(){
+ if(!cloud)return;
+ clearTimeout(cloudTimer);setSync('Saving to your Claude account…');
+ cloudTimer=setTimeout(()=>{const v=prefsDoc();
+  cloudBusy=cloudBusy.then(()=>cloud.set(v)).then(()=>setSync('Your cards and settings are saved to your Claude account.'))
+   .catch(()=>setSync('Couldn\u2019t save to your Claude account. Changes are kept in this browser for now.'));},600);
+}
+function applyPrefs(p){
+ const ids=new Set(CARDS.map(k=>k.id)),cats=new Set(Object.keys(CATS));
+ if(Array.isArray(p.wallet))S.wallet=p.wallet.filter(x=>typeof x==='string'&&ids.has(x));
+ if(p.vals&&typeof p.vals==='object')for(const k of Object.keys(CUR)){const n=+p.vals[k];if(isFinite(n)&&n>=0)S.vals[k]=n}
+ if(p.act2&&typeof p.act2==='object'){S.act={};for(const[k,v]of Object.entries(p.act2))if(v==='yes'||v==='no')S.act[String(k)]=v}
+ if(p.man&&typeof p.man==='object'){S.man={};for(const[k,v]of Object.entries(p.man))if(ids.has(k)&&Array.isArray(v))S.man[k]=v.filter(c=>cats.has(c))}
+ if(typeof p.portal==='boolean')S.portal=p.portal;
+ try{localStorage.setItem('cw-wallet',JSON.stringify(S.wallet));localStorage.setItem('cw-vals',JSON.stringify(S.vals));localStorage.setItem('cw-act2',JSON.stringify(S.act));localStorage.setItem('cw-man',JSON.stringify(S.man));localStorage.setItem('cw-portal',JSON.stringify(S.portal))}catch(e){}
+ renderWallet();renderCtx();renderSettings();render();
+}
+async function connectCloud(){
+ setSync('Saved in this browser only.');
+ if(!window.claude||typeof window.claude.use!=='function')return;
+ let db,user,id;
+ try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;id=await user.id()}catch(e){return}
+ if(!id)return;
+ const ref=db.collection('data/users/'+id).doc('prefs');
+ setSync('Loading your saved cards…');
+ let done=false;const t=setTimeout(()=>{if(!done)setSync('Couldn\u2019t reach your Claude account. Using this browser\u2019s saved cards.')},10000);
+ try{
+  const snap=await ref.get();done=true;clearTimeout(t);
+  if(snap.exists)applyPrefs(snap.data()||{});
+  else if(hadLocal&&!(snap.metadata&&snap.metadata.fromCache))await ref.set(prefsDoc());
+  cloud=ref;setSync('Your cards and settings are saved to your Claude account.');
+ }catch(e){done=true;clearTimeout(t);setSync('Couldn\u2019t reach your Claude account. Using this browser\u2019s saved cards.')}
+}
+$('win').innerHTML='<div><div class="lab">Loading card data…</div></div>';
+fetch('cards.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('cards.json returned '+r.status);return r.json()}).then(boot).catch(err=>{$('win').innerHTML=`<div><div class="lab">Couldn't load card data</div><div class="why">${esc(err.message)}</div></div>`});
+}
+</script>
+</body>
+</html>

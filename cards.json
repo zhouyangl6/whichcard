@@ -1,0 +1,1088 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-08",
+  "notes": "Rules are checked in order; the first matching rule sets the rate, otherwise base applies. when.cat / when.channel / when.brand are lists; when.online and when.night must be true in the purchase context. Rotating: mode 'add' adds bonus on top of the matched rate, mode 'total' sets the rate to at least rate. cap is informational (not tracked).",
+  "categories": [
+    "dining",
+    "grocery",
+    "wholesale",
+    "superstore",
+    "gas",
+    "ev",
+    "drugstore",
+    "streaming",
+    "entertainment",
+    "transit",
+    "airline",
+    "hotel",
+    "car",
+    "travel",
+    "online",
+    "utilities",
+    "dept",
+    "general"
+  ],
+  "channels": [
+    "direct",
+    "chase",
+    "amex",
+    "citi",
+    "c1"
+  ],
+  "calendars": {
+    "chase-freedom": {
+      "cap": {
+        "amount": 1500,
+        "period": "quarter"
+      },
+      "sources": [
+        "https://media.chase.com/news/chase-freedom-2026-q4-categories"
+      ],
+      "quarters": {
+        "2026Q4": {
+          "cats": [
+            "grocery",
+            "dining"
+          ],
+          "label": "Grocery stores (excl. Walmart & Target), dining, American Red Cross donations",
+          "activateBy": "Dec 14, 2026"
+        },
+        "2027Q1": {
+          "cats": [
+            "grocery",
+            "streaming"
+          ],
+          "label": "Grocery stores, select streaming services"
+        }
+      }
+    },
+    "discover-it": {
+      "cap": {
+        "amount": 1500,
+        "period": "quarter"
+      },
+      "sources": [
+        "https://www.capitalone.com/about/newsroom/discover-reveals-5-percent-cash-back-categories-for-q1-2027/"
+      ],
+      "quarters": {
+        "2026Q4": {
+          "cats": [
+            "entertainment",
+            "dining",
+            "utilities"
+          ],
+          "label": "Restaurants, entertainment, utilities"
+        },
+        "2027Q1": {
+          "cats": [
+            "dept"
+          ],
+          "label": "Department stores, plus others not loaded yet. Check Discover for the full list.",
+          "partial": true
+        }
+      }
+    }
+  },
+  "cards": [
+    {
+      "id": "csr",
+      "issuer": "chase",
+      "name": "Sapphire Reserve",
+      "network": "Visa",
+      "currency": "ur",
+      "annualFee": 795,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "channel": [
+              "chase"
+            ]
+          },
+          "rate": 8,
+          "note": "Booked through Chase Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline",
+              "hotel"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 4,
+          "note": "Flights & hotels booked direct"
+        },
+        {
+          "when": {
+            "brand": [
+              "lyft"
+            ]
+          },
+          "rate": 5,
+          "note": "Lyft rides (through Sep 30, 2027)"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Dining worldwide"
+        }
+      ],
+      "sources": [
+        "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+        "https://www.chase.com/sapphirereserve/rewardsagreement"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "csp",
+      "issuer": "chase",
+      "name": "Sapphire Preferred",
+      "network": "Visa",
+      "currency": "ur",
+      "annualFee": 95,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "channel": [
+              "chase"
+            ]
+          },
+          "rate": 5,
+          "note": "Booked through Chase Travel"
+        },
+        {
+          "when": {
+            "brand": [
+              "lyft"
+            ]
+          },
+          "rate": 5,
+          "note": "Lyft rides (through Sep 30, 2027)"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Dining, incl. eligible delivery"
+        },
+        {
+          "when": {
+            "cat": [
+              "gas",
+              "ev"
+            ]
+          },
+          "rate": 3,
+          "note": "Gas stations & EV charging"
+        },
+        {
+          "when": {
+            "brand": [
+              "airbnb",
+              "vrbo"
+            ]
+          },
+          "rate": 3,
+          "note": "Vacation homes at top brands"
+        },
+        {
+          "when": {
+            "cat": [
+              "streaming"
+            ]
+          },
+          "rate": 3,
+          "note": "Select streaming services"
+        },
+        {
+          "when": {
+            "cat": [
+              "grocery"
+            ],
+            "online": true
+          },
+          "rate": 3,
+          "note": "Online grocery (excl. Target, Walmart & wholesale clubs)"
+        },
+        {
+          "when": {
+            "cat": [
+              "grocery"
+            ]
+          },
+          "rate": 1,
+          "note": "In-store grocery earns base; online orders earn 3x"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline",
+              "hotel",
+              "car",
+              "travel",
+              "transit"
+            ]
+          },
+          "rate": 2,
+          "note": "Other travel"
+        }
+      ],
+      "sources": [
+        "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred",
+        "https://media.chase.com/news/Meet-the-New-Chase-Sapphire-Preferred"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "cfu",
+      "issuer": "chase",
+      "name": "Freedom Unlimited",
+      "network": "Visa",
+      "currency": "ur",
+      "annualFee": 0,
+      "base": {
+        "rate": 1.5,
+        "note": "Flat 1.5% on everything else"
+      },
+      "rules": [
+        {
+          "when": {
+            "channel": [
+              "chase"
+            ]
+          },
+          "rate": 5,
+          "note": "Booked through Chase Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Dining, incl. takeout & delivery"
+        },
+        {
+          "when": {
+            "cat": [
+              "drugstore"
+            ]
+          },
+          "rate": 3,
+          "note": "Drugstores"
+        }
+      ],
+      "sources": [
+        "https://www.chase.com/personal/credit-cards/freedom/unlimited"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "cff",
+      "issuer": "chase",
+      "name": "Freedom Flex",
+      "network": "Mastercard",
+      "currency": "ur",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "channel": [
+              "chase"
+            ]
+          },
+          "rate": 5,
+          "note": "Booked through Chase Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Dining"
+        },
+        {
+          "when": {
+            "cat": [
+              "drugstore"
+            ]
+          },
+          "rate": 3,
+          "note": "Drugstores"
+        }
+      ],
+      "rotating": {
+        "calendar": "chase-freedom",
+        "mode": "add",
+        "bonus": 4
+      },
+      "sources": [
+        "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "prime",
+      "issuer": "chase",
+      "name": "Prime Visa",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "amazon",
+              "wholefoods"
+            ]
+          },
+          "rate": 5,
+          "note": "Amazon.com & Whole Foods (with eligible Prime)"
+        },
+        {
+          "when": {
+            "channel": [
+              "chase"
+            ]
+          },
+          "rate": 5,
+          "note": "Booked through Chase Travel (with eligible Prime)"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "gas",
+              "transit"
+            ]
+          },
+          "rate": 2,
+          "note": "Restaurants, gas stations & local transit incl. rideshare"
+        }
+      ],
+      "sources": [
+        "https://creditcards.chase.com/cash-back-credit-cards/amazon-prime-rewards"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "plat",
+      "issuer": "amex",
+      "name": "Platinum Card",
+      "network": "Amex",
+      "currency": "mr",
+      "annualFee": 895,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ],
+            "channel": [
+              "direct",
+              "amex"
+            ]
+          },
+          "rate": 5,
+          "note": "Flights direct with airlines or via Amex Travel",
+          "cap": {
+            "amount": 500000,
+            "period": "year"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "hotel"
+            ],
+            "channel": [
+              "amex"
+            ]
+          },
+          "rate": 5,
+          "note": "Prepaid hotels via Amex Travel"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/en-us/travel/cardmember-travel-benefits/",
+        "https://global.americanexpress.com/card-benefits/detail/airfare-membership-rewards-points/platinum"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "gold",
+      "issuer": "amex",
+      "name": "Gold Card",
+      "network": "Amex",
+      "currency": "mr",
+      "annualFee": 325,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel"
+            ],
+            "channel": [
+              "amex"
+            ]
+          },
+          "rate": 5,
+          "note": "Prepaid hotels via Amex Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 4,
+          "note": "Restaurants worldwide",
+          "cap": {
+            "amount": 50000,
+            "period": "year"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "grocery"
+            ]
+          },
+          "rate": 4,
+          "note": "U.S. supermarkets",
+          "cap": {
+            "amount": 25000,
+            "period": "year"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "wholesale",
+              "superstore"
+            ]
+          },
+          "rate": 1,
+          "note": "Superstores & warehouse clubs don't count as supermarkets"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ],
+            "channel": [
+              "direct",
+              "amex"
+            ]
+          },
+          "rate": 3,
+          "note": "Flights direct or via Amex Travel"
+        },
+        {
+          "when": {
+            "channel": [
+              "amex"
+            ]
+          },
+          "rate": 2,
+          "note": "Other Amex Travel bookings"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
+        "https://global.americanexpress.com/card-benefits/detail/earn-membership-rewards-points/gold"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "bcp",
+      "issuer": "amex",
+      "name": "Blue Cash Preferred",
+      "network": "Amex",
+      "currency": "cash",
+      "annualFee": 95,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "grocery"
+            ]
+          },
+          "rate": 6,
+          "note": "U.S. supermarkets",
+          "cap": {
+            "amount": 6000,
+            "period": "year"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "streaming"
+            ]
+          },
+          "rate": 6,
+          "note": "Select U.S. streaming subscriptions"
+        },
+        {
+          "when": {
+            "cat": [
+              "gas"
+            ]
+          },
+          "rate": 3,
+          "note": "U.S. gas stations"
+        },
+        {
+          "when": {
+            "cat": [
+              "transit"
+            ]
+          },
+          "rate": 3,
+          "note": "Transit incl. rideshare, parking, tolls, trains"
+        },
+        {
+          "when": {
+            "cat": [
+              "wholesale",
+              "superstore"
+            ]
+          },
+          "rate": 1,
+          "note": "Superstores & warehouse clubs don't count as supermarkets"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
+        "https://global.americanexpress.com/card-benefits/detail/blue-cash-preferred-631/blue-cash-preferred"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "sp",
+      "issuer": "citi",
+      "name": "Strata Premier",
+      "network": "Mastercard",
+      "currency": "ty",
+      "annualFee": 95,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "citi"
+            ]
+          },
+          "rate": 10,
+          "note": "Hotels & cars on Citi Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ]
+          },
+          "rate": 3,
+          "note": "Air travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "hotel"
+            ]
+          },
+          "rate": 3,
+          "note": "Other hotel purchases"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Restaurants"
+        },
+        {
+          "when": {
+            "cat": [
+              "grocery"
+            ]
+          },
+          "rate": 3,
+          "note": "Supermarkets"
+        },
+        {
+          "when": {
+            "cat": [
+              "gas",
+              "ev"
+            ]
+          },
+          "rate": 3,
+          "note": "Gas & EV charging stations"
+        },
+        {
+          "when": {
+            "cat": [
+              "wholesale",
+              "superstore"
+            ]
+          },
+          "rate": 1,
+          "note": "Superstores & warehouse clubs don't count as supermarkets"
+        }
+      ],
+      "sources": [
+        "https://www.citi.com/credit-cards/citi-strata-premier-credit-card"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "se",
+      "issuer": "citi",
+      "name": "Strata Elite",
+      "network": "Mastercard",
+      "currency": "ty",
+      "annualFee": 595,
+      "base": {
+        "rate": 1.5,
+        "note": "Flat 1.5x on everything else"
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "citi"
+            ]
+          },
+          "rate": 12,
+          "note": "Hotels & cars on Citi Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ],
+            "channel": [
+              "citi"
+            ]
+          },
+          "rate": 6,
+          "note": "Flights on Citi Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ],
+            "night": true
+          },
+          "rate": 6,
+          "note": "Citi Nights: Fri–Sat, 6pm–6am ET"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Restaurants, incl. delivery"
+        }
+      ],
+      "sources": [
+        "https://www.citi.com/credit-cards/citi-strata-elite-credit-card"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "dc",
+      "issuer": "citi",
+      "name": "Double Cash",
+      "network": "Mastercard",
+      "currency": "ty",
+      "annualFee": 0,
+      "base": {
+        "rate": 2,
+        "note": "1% when you buy + 1% as you pay"
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "citi"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels & cars on Citi Travel"
+        }
+      ],
+      "sources": [
+        "https://www.citi.com/credit-cards/citi-double-cash-credit-card"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "costco",
+      "issuer": "citi",
+      "name": "Costco Anywhere Visa",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "gas"
+            ],
+            "brand": [
+              "costco"
+            ]
+          },
+          "rate": 5,
+          "note": "Gas at Costco",
+          "cap": {
+            "amount": 7000,
+            "period": "year",
+            "shared": "gas & EV"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "gas",
+              "ev"
+            ]
+          },
+          "rate": 4,
+          "note": "Gas & EV charging",
+          "cap": {
+            "amount": 7000,
+            "period": "year",
+            "shared": "gas & EV"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Restaurants"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline",
+              "hotel",
+              "car",
+              "travel"
+            ]
+          },
+          "rate": 3,
+          "note": "Eligible travel, incl. Costco Travel"
+        },
+        {
+          "when": {
+            "brand": [
+              "costco"
+            ]
+          },
+          "rate": 2,
+          "note": "Costco & Costco.com"
+        }
+      ],
+      "sources": [
+        "https://www.citi.com/credit-cards/citi-costco-anywhere-visa-credit-card",
+        "https://www.citi.com/credit-cards/understanding-credit-cards/what-credit-cards-does-costco-accept"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "vx",
+      "issuer": "c1",
+      "name": "Venture X",
+      "network": "Visa",
+      "currency": "c1",
+      "annualFee": 395,
+      "base": {
+        "rate": 2,
+        "note": "Flat 2x on everything else"
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 10,
+          "note": "Hotels & cars on Capital One Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 5,
+          "note": "Flights on Capital One Travel"
+        }
+      ],
+      "sources": [
+        "https://www.capitalone.com/credit-cards/venture-x/"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "venture",
+      "issuer": "c1",
+      "name": "Venture",
+      "network": "Visa",
+      "currency": "c1",
+      "annualFee": 95,
+      "base": {
+        "rate": 2,
+        "note": "Flat 2x on everything else"
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels & cars on Capital One Travel"
+        }
+      ],
+      "sources": [
+        "https://www.capitalone.com/credit-cards/venture/"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "savor",
+      "issuer": "c1",
+      "name": "Savor",
+      "network": "Mastercard",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels & cars on Capital One Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "entertainment",
+              "streaming"
+            ]
+          },
+          "rate": 3,
+          "note": "Dining, entertainment & popular streaming"
+        },
+        {
+          "when": {
+            "cat": [
+              "grocery"
+            ]
+          },
+          "rate": 3,
+          "note": "Grocery stores (excl. superstores like Walmart & Target)"
+        },
+        {
+          "when": {
+            "cat": [
+              "wholesale",
+              "superstore"
+            ]
+          },
+          "rate": 1,
+          "note": "Superstores & warehouse clubs excluded from grocery"
+        }
+      ],
+      "sources": [
+        "https://www.capitalone.com/credit-cards/savor/"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "dit",
+      "issuer": "disc",
+      "name": "it Cash Back",
+      "network": "Discover",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels & cars on Capital One Travel"
+        }
+      ],
+      "rotating": {
+        "calendar": "discover-it",
+        "mode": "total",
+        "rate": 5
+      },
+      "sources": [
+        "https://www.discover.com/credit-cards/discover-it-cash-back/",
+        "https://www.nerdwallet.com/credit-cards/news/discover-it-cash-back-sweetens-welcome-bonus-october-2026"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "dchrome",
+      "issuer": "disc",
+      "name": "it Chrome",
+      "network": "Discover",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels & cars on Capital One Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "gas",
+              "dining"
+            ]
+          },
+          "rate": 2,
+          "note": "Gas stations & restaurants",
+          "cap": {
+            "amount": 1000,
+            "period": "quarter",
+            "shared": "gas & restaurants"
+          }
+        }
+      ],
+      "sources": [
+        "https://www.discover.com/credit-cards/cash-back/chrome/",
+        "https://thepointsguy.com/credit-cards/discover-current-offers/"
+      ],
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "dmiles",
+      "issuer": "disc",
+      "name": "it Miles",
+      "network": "Discover",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1.5,
+        "note": "Flat 1.5x miles (1¢ each)"
+      },
+      "rules": [],
+      "sources": [
+        "https://www.discover.com/credit-cards/"
+      ],
+      "verifiedAt": "2026-12-08"
+    }
+  ]
+}
