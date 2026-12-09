@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WhichCard</title>
-<meta name="claude:search" content="A credit card reward optimizer: add the cards you carry to a wallet (it reminds you to activate rotating 5% categories each quarter), then choose a merchant or spending category and see every card ranked by reward value. Card earning rules load from a separate data file with the source and verification date for each card. For travel it compares booking direct with each card's own travel site. Shows each issuer's earning and acceptance rules (Chase, Amex, Citi, Capital One, Discover), then the ranking. Black and white layout with a mint result panel, like a payment terminal routing slip. Also known as a best-card-to-use calculator or points maximizer.">
-<meta name="description" content="Pick the cards in your wallet, choose where you're paying, and see which card earns the most. Covers Chase, Amex, Citi, Capital One and Discover.">
+<meta name="claude:search" content="A credit card reward optimizer: add the cards you carry to a wallet (it reminds you to activate rotating 5% categories each quarter), then choose a merchant or spending category and see every card ranked by reward value. Card earning rules load from a separate data file with the source and verification date for each card. For travel it compares booking direct with each card's own travel site. Shows each issuer's earning and acceptance rules (Chase, Amex, Citi, Capital One, Discover, Wells Fargo, Bank of America, U.S. Bank, Apple and Bilt), then the ranking. Black and white layout with a mint result panel, like a payment terminal routing slip. Also known as a best-card-to-use calculator or points maximizer.">
+<meta name="description" content="Pick the cards in your wallet, choose where you're paying, and see which card earns the most. Covers 50 popular cards from Chase, Amex, Citi, Capital One, Discover, Wells Fargo, Bank of America, U.S. Bank, Apple and Bilt.">
 <meta property="og:title" content="WhichCard: which card should you use?">
 <meta property="og:description" content="Pick your cards, choose where you're paying, and see which card earns the most rewards.">
 <meta property="og:type" content="website">
@@ -77,7 +77,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
 </style>
 <header class="band"><div class="wrap">
 <div><h1>Which card should you use?</h1>
-<p class="mute">Choose your cards and the place you're paying. WhichCard covers Chase, Amex, Citi, Capital One and Discover.</p></div>
+<p class="mute">Choose your cards and the place you're paying. WhichCard covers 50 popular cards from Chase, Amex, Citi, Capital One, Discover, Wells Fargo, Bank of America, U.S. Bank, Apple and Bilt.</p></div>
 <svg class="hero" viewBox="0 0 220 132" aria-hidden="true">
  <g transform="rotate(-14 70 80)"><rect x="18" y="38" width="120" height="76" rx="10" fill="#3a3a37"/></g>
  <g transform="rotate(-4 100 74)"><rect x="46" y="30" width="120" height="76" rx="10" fill="#e9e9e4"/><rect x="60" y="48" width="18" height="13" rx="3" fill="#c9c9c2"/></g>
@@ -97,7 +97,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
 .x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px;line-height:1;flex:none}
 .rem{margin-top:8px;border-radius:10px;padding:10px 12px;font-size:14px;background:var(--soft)}
 .rem.ask{background:var(--field);color:var(--fink)}.rem.no{border:1px solid var(--bad)}
-.rem p{margin:0 0 6px}.rem .acts{display:flex;flex-wrap:wrap;gap:6px}
+.rem p{margin:0 0 6px}.csel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.csel select{flex:1 1 180px;min-height:36px}.rem .acts{display:flex;flex-wrap:wrap;gap:6px}
 .rem .acts button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;font-size:13px;font-weight:600}
 .rem .acts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .linkb{border:0;background:none;padding:0;text-decoration:underline;font-size:13px;color:inherit;min-height:24px}
@@ -258,9 +258,10 @@ footer{border-top:1px solid var(--line)}
 
 <script>
 {
-const ISS={chase:{n:'Chase',c:'#1a5cff'},amex:{n:'Amex',c:'#2b8a6a'},citi:{n:'Citi',c:'#d2232a'},c1:{n:'Capital One',c:'#d06a1f'},disc:{n:'Discover',c:'#e8730c'}};
-const CUR={ur:'Chase Ultimate Rewards',mr:'Amex Membership Rewards',ty:'Citi ThankYou',c1:'Capital One miles'};
-const CATS={dining:'Dining',grocery:'Supermarkets',wholesale:'Wholesale clubs',superstore:'Discount superstores',gas:'Gas stations',ev:'EV charging',drugstore:'Drugstores',streaming:'Streaming',entertainment:'Entertainment',transit:'Transit & rideshare',airline:'Flights',hotel:'Hotels',car:'Car rentals',travel:'Other travel',online:'Online retail',utilities:'Utilities & phone',dept:'Department stores',general:'Everything else'};
+const ISS={chase:{n:'Chase',c:'#1a5cff'},amex:{n:'Amex',c:'#2b8a6a'},citi:{n:'Citi',c:'#d2232a'},c1:{n:'Capital One',c:'#d06a1f'},disc:{n:'Discover',c:'#e8730c'},wf:{n:'Wells Fargo',c:'#b3261e'},boa:{n:'Bank of America',c:'#012169'},usb:{n:'U.S. Bank',c:'#0c2074'},apple:{n:'Apple',c:'#555555'},bilt:{n:'Bilt',c:'#1f1f1f'}};
+const CUR={ur:'Chase Ultimate Rewards',mr:'Amex Membership Rewards',ty:'Citi ThankYou',c1:'Capital One miles',wf:'Wells Fargo Rewards',bilt:'Bilt Points',united:'United miles',sw:'Southwest points',delta:'Delta miles',aa:'American AAdvantage miles',marriott:'Marriott Bonvoy points',hilton:'Hilton Honors points',hyatt:'World of Hyatt points'};
+const DEFV={ur:1.7,mr:1.7,ty:1.6,c1:1.7,wf:1,bilt:1.7,united:1.3,sw:1.3,delta:1.2,aa:1.5,marriott:0.8,hilton:0.5,hyatt:1.7};
+const CATS={dining:'Dining',grocery:'Supermarkets',wholesale:'Wholesale clubs',superstore:'Discount superstores',gas:'Gas stations',ev:'EV charging',drugstore:'Drugstores',streaming:'Streaming',entertainment:'Entertainment',transit:'Transit & rideshare',airline:'Flights',hotel:'Hotels',car:'Car rentals',travel:'Other travel',online:'Online retail',utilities:'Utilities',telecom:'Phone, internet & cable',home:'Home improvement',fitness:'Gyms & fitness',office:'Office supplies',shipping:'Shipping & postage',electronics:'Electronics',dept:'Department stores',general:'Everything else'};
 const CH={direct:'Direct',chase:'Chase Travel',amex:'Amex Travel',citi:'Citi Travel',c1:'Capital One Travel'};
 const PORTAL={chase:'chase',amex:'amex',citi:'citi',c1:'c1',disc:'c1'};
 const BOOKABLE=['airline','hotel','car'];
@@ -341,14 +342,14 @@ const M=[
 ['texasroadhouse','Texas Roadhouse',5812,'Eating places & restaurants','dining'],
 ['davebusters',"Dave & Buster's",5812,'Eating places & restaurants','dining'],
 ['doordash','DoorDash',5814,'Fast food restaurants','dining'],
-['ubereats','Uber Eats',5814,'Fast food restaurants','dining'],
+['ubereats','Uber Eats',5814,'Fast food restaurants','dining',{brand:'uber'}],
 ['grubhub','Grubhub',5814,'Fast food restaurants','dining'],
 ['wonder','Wonder',5814,'Fast food restaurants','dining'],
 ['caviar','Caviar',5814,'Fast food restaurants','dining'],
 ['shell','Shell',5541,'Service stations','gas'],
 ['chevron','Chevron',5541,'Service stations','gas'],
-['exxon','Exxon',5541,'Service stations','gas'],
-['mobil','Mobil',5541,'Service stations','gas'],
+['exxon','Exxon',5541,'Service stations','gas',{brand:'exxonmobil'}],
+['mobil','Mobil',5541,'Service stations','gas',{brand:'exxonmobil'}],
 ['bp','BP',5541,'Service stations','gas'],
 ['arco','ARCO',5541,'Service stations','gas'],
 ['p76','76',5541,'Service stations','gas'],
@@ -364,12 +365,12 @@ const M=[
 ['caseys',"Casey's",5541,'Service stations','gas'],
 ['bucees',"Buc-ee's",5541,'Service stations','gas'],
 ['tesla','Tesla Supercharger',5552,'EV charging','ev'],
-['chargepoint','ChargePoint',5552,'EV charging','ev'],
+['chargepoint','ChargePoint',5552,'EV charging','ev',{brand:'chargepoint'}],
 ['electrifyamerica','Electrify America',5552,'EV charging','ev'],
 ['evgo','EVgo',5552,'EV charging','ev'],
 ['cvs','CVS Pharmacy',5912,'Drug stores & pharmacies','drugstore'],
-['walgreens','Walgreens',5912,'Drug stores & pharmacies','drugstore'],
-['duanereade','Duane Reade',5912,'Drug stores & pharmacies','drugstore'],
+['walgreens','Walgreens',5912,'Drug stores & pharmacies','drugstore',{brand:'walgreens'}],
+['duanereade','Duane Reade',5912,'Drug stores & pharmacies','drugstore',{brand:'walgreens'}],
 ['amazonpharmacy','Amazon Pharmacy',5912,'Drug stores & pharmacies','drugstore',{brand:'amazon'}],
 ['netflix','Netflix',4899,'Cable, satellite & streaming','streaming'],
 ['hulu','Hulu',4899,'Cable, satellite & streaming','streaming'],
@@ -380,8 +381,8 @@ const M=[
 ['youtubepremium','YouTube Premium',5815,'Digital goods: media','streaming'],
 ['youtubetv','YouTube TV',4899,'Cable, satellite & streaming','streaming'],
 ['spotify','Spotify',5815,'Digital goods: media','streaming'],
-['applemusic','Apple Music',5815,'Digital goods: media','streaming'],
-['appletv','Apple TV+',5815,'Digital goods: media','streaming'],
+['applemusic','Apple Music',5815,'Digital goods: media','streaming',{brand:'apple'}],
+['appletv','Apple TV+',5815,'Digital goods: media','streaming',{brand:'apple'}],
 ['primevideo','Prime Video',5815,'Digital goods: media','streaming',{brand:'amazon'}],
 ['siriusxm','SiriusXM',4899,'Cable, satellite & streaming','streaming'],
 ['pandora','Pandora',5815,'Digital goods: media','streaming'],
@@ -398,7 +399,7 @@ const M=[
 ['disneyland','Disneyland Resort',7996,'Amusement parks & attractions','entertainment'],
 ['universal','Universal Studios',7996,'Amusement parks & attractions','entertainment'],
 ['sixflags','Six Flags',7996,'Amusement parks & attractions','entertainment'],
-['uber','Uber (rides)',4121,'Taxicabs & rideshare','transit'],
+['uber','Uber (rides)',4121,'Taxicabs & rideshare','transit',{brand:'uber'}],
 ['lyft','Lyft',4121,'Taxicabs & rideshare','transit',{brand:'lyft'}],
 ['waymo','Waymo',4121,'Taxicabs & rideshare','transit'],
 ['blacklane','Blacklane',4121,'Taxicabs & rideshare','transit'],
@@ -410,10 +411,10 @@ const M=[
 ['ezpass','E-ZPass tolls',4784,'Tolls & bridge fees','transit'],
 ['parkmobile','ParkMobile',7523,'Parking lots & garages','transit'],
 ['spothero','SpotHero',7523,'Parking lots & garages','transit'],
-['united','United Airlines',4511,'Airlines & air carriers','airline'],
-['delta','Delta Air Lines',4511,'Airlines & air carriers','airline'],
-['american','American Airlines',4511,'Airlines & air carriers','airline'],
-['southwest','Southwest Airlines',4511,'Airlines & air carriers','airline'],
+['united','United Airlines',4511,'Airlines & air carriers','airline',{brand:'united'}],
+['delta','Delta Air Lines',4511,'Airlines & air carriers','airline',{brand:'delta'}],
+['american','American Airlines',4511,'Airlines & air carriers','airline',{brand:'american'}],
+['southwest','Southwest Airlines',4511,'Airlines & air carriers','airline',{brand:'southwest'}],
 ['alaska','Alaska Airlines',4511,'Airlines & air carriers','airline'],
 ['jetblue','JetBlue',4511,'Airlines & air carriers','airline'],
 ['spirit','Spirit Airlines',4511,'Airlines & air carriers','airline'],
@@ -431,10 +432,10 @@ const M=[
 ['qatar','Qatar Airways',4511,'Airlines & air carriers','airline'],
 ['eva','EVA Air',4511,'Airlines & air carriers','airline'],
 ['korean','Korean Air',4511,'Airlines & air carriers','airline'],
-['marriott','Marriott',7011,'Hotels & lodging','hotel'],
-['hilton','Hilton',7011,'Hotels & lodging','hotel'],
-['hyatt','Hyatt',7011,'Hotels & lodging','hotel'],
-['ihg','IHG / Holiday Inn',7011,'Hotels & lodging','hotel'],
+['marriott','Marriott',7011,'Hotels & lodging','hotel',{brand:'marriott'}],
+['hilton','Hilton',7011,'Hotels & lodging','hotel',{brand:'hilton'}],
+['hyatt','Hyatt',7011,'Hotels & lodging','hotel',{brand:'hyatt'}],
+['ihg','IHG / Holiday Inn',7011,'Hotels & lodging','hotel',{brand:'ihg'}],
 ['wyndham','Wyndham',7011,'Hotels & lodging','hotel'],
 ['choice','Choice Hotels',7011,'Hotels & lodging','hotel'],
 ['bestwestern','Best Western',7011,'Hotels & lodging','hotel'],
@@ -442,7 +443,7 @@ const M=[
 ['radisson','Radisson',7011,'Hotels & lodging','hotel'],
 ['accor','Accor (Sofitel, Novotel)',7011,'Hotels & lodging','hotel'],
 ['motel6','Motel 6',7011,'Hotels & lodging','hotel'],
-['hertz','Hertz',7512,'Car rental agencies','car'],
+['hertz','Hertz',7512,'Car rental agencies','car',{brand:'hertz'}],
 ['enterprise','Enterprise Rent-A-Car',7512,'Car rental agencies','car'],
 ['avis','Avis',7512,'Car rental agencies','car'],
 ['budget','Budget',7512,'Car rental agencies','car'],
@@ -452,7 +453,7 @@ const M=[
 ['airbnb','Airbnb',4722,'Travel agencies','travel',{brand:'airbnb'}],
 ['vrbo','Vrbo',4722,'Travel agencies','travel',{brand:'vrbo'}],
 ['expedia','Expedia',4722,'Travel agencies','travel'],
-['bookingcom','Booking.com',4722,'Travel agencies','travel'],
+['bookingcom','Booking.com',4722,'Travel agencies','travel',{brand:'bookingcom'}],
 ['priceline','Priceline',4722,'Travel agencies','travel'],
 ['hotelscom','Hotels.com',4722,'Travel agencies','travel'],
 ['tripcom','Trip.com',4722,'Travel agencies','travel'],
@@ -474,29 +475,29 @@ const M=[
 ['bloomingdales',"Bloomingdale's",5311,'Department stores','dept'],
 ['neiman','Neiman Marcus',5311,'Department stores','dept'],
 ['saks','Saks Fifth Avenue',5311,'Department stores','dept'],
-['att','AT&T',4814,'Telecommunication services','utilities'],
-['verizon','Verizon',4814,'Telecommunication services','utilities'],
-['tmobile','T-Mobile',4814,'Telecommunication services','utilities'],
-['googlefi','Google Fi',4814,'Telecommunication services','utilities'],
-['xfinity','Comcast Xfinity',4899,'Cable, satellite & streaming','utilities'],
-['spectrum','Spectrum',4899,'Cable, satellite & streaming','utilities'],
+['att','AT&T',4814,'Telecommunication services','telecom'],
+['verizon','Verizon',4814,'Telecommunication services','telecom'],
+['tmobile','T-Mobile',4814,'Telecommunication services','telecom'],
+['googlefi','Google Fi',4814,'Telecommunication services','telecom'],
+['xfinity','Comcast Xfinity',4899,'Cable, satellite & streaming','telecom'],
+['spectrum','Spectrum',4899,'Cable, satellite & streaming','telecom'],
 ['pge','PG&E',4900,'Utilities: electric, gas, water','utilities'],
 ['sce','Southern California Edison',4900,'Utilities: electric, gas, water','utilities'],
 ['conedison','Con Edison',4900,'Utilities: electric, gas, water','utilities'],
-['homedepot','Home Depot',5200,'Home supply warehouse stores','general'],
-['lowes',"Lowe's",5200,'Home supply warehouse stores','general'],
-['acehardware','Ace Hardware',5251,'Hardware stores','general'],
-['ikea','IKEA',5712,'Furniture stores','general'],
-['wayfair','Wayfair',5712,'Furniture stores','general'],
-['bestbuy','Best Buy',5732,'Electronics stores','general'],
-['apple','Apple Store',5732,'Electronics stores','general'],
-['applecom','Apple.com / App Store',5818,'Digital goods: multi-category','general'],
+['homedepot','Home Depot',5200,'Home supply warehouse stores','home'],
+['lowes',"Lowe's",5200,'Home supply warehouse stores','home'],
+['acehardware','Ace Hardware',5251,'Hardware stores','home',{brand:'ace'}],
+['ikea','IKEA',5712,'Furniture stores','home'],
+['wayfair','Wayfair',5712,'Furniture stores','home'],
+['bestbuy','Best Buy',5732,'Electronics stores','electronics'],
+['apple','Apple Store',5732,'Electronics stores','electronics',{brand:'apple'}],
+['applecom','Apple.com / App Store',5818,'Digital goods: multi-category','general',{brand:'apple'}],
 ['googleplay','Google Play',5818,'Digital goods: multi-category','general'],
-['microsoft','Microsoft',5734,'Computer software stores','general'],
+['microsoft','Microsoft',5734,'Computer software stores','electronics'],
 ['steam','Steam',5816,'Digital goods: games','general'],
 ['playstation','PlayStation Store',5816,'Digital goods: games','general'],
 ['nintendo','Nintendo eShop',5816,'Digital goods: games','general'],
-['nike','Nike',5661,'Shoe stores','general'],
+['nike','Nike',5661,'Shoe stores','general',{brand:'nike'}],
 ['gap','Gap',5651,'Family clothing stores','general'],
 ['oldnavy','Old Navy',5651,'Family clothing stores','general'],
 ['uniqlo','Uniqlo',5651,'Family clothing stores','general'],
@@ -512,32 +513,31 @@ const M=[
 ['petco','Petco',5995,'Pet shops & pet food','general'],
 ['petsmart','PetSmart',5995,'Pet shops & pet food','general'],
 ['chewy','Chewy',5995,'Pet shops & pet food','general'],
-['staples','Staples',5943,'Office supply stores','general'],
-['officedepot','Office Depot',5943,'Office supply stores','general'],
+['staples','Staples',5943,'Office supply stores','office'],
+['officedepot','Office Depot',5943,'Office supply stores','office'],
 ['michaels','Michaels',5945,'Hobby, toy & game stores','general'],
 ['barnesnoble','Barnes & Noble',5942,'Book stores','general'],
 ['dollartree','Dollar Tree',5331,'Variety stores','general'],
 ['dollargeneral','Dollar General',5331,'Variety stores','general'],
 ['seveneleven','7-Eleven',5499,'Convenience & specialty food','general'],
-['equinox','Equinox',7997,'Clubs & fitness centers','general'],
-['planetfitness','Planet Fitness',7997,'Clubs & fitness centers','general'],
-['fitness24','24 Hour Fitness',7997,'Clubs & fitness centers','general'],
-['usps','USPS',9402,'Postal services','general'],
-['ups','UPS Store',4215,'Courier services','general'],
-['fedex','FedEx',4215,'Courier services','general'],
+['equinox','Equinox',7997,'Clubs & fitness centers','fitness'],
+['planetfitness','Planet Fitness',7997,'Clubs & fitness centers','fitness'],
+['fitness24','24 Hour Fitness',7997,'Clubs & fitness centers','fitness'],
+['usps','USPS',9402,'Postal services','shipping'],
+['ups','UPS Store',4215,'Courier services','shipping'],
+['fedex','FedEx',4215,'Courier services','shipping'],
 ['geico','GEICO',6300,'Insurance','general'],
 ['lululemon','lululemon',5655,'Sports & riding apparel stores','general'],
 ['peloton','Peloton',5941,'Sporting goods stores','general'],
 ['clear','CLEAR+',7299,'Miscellaneous personal services','general'],
 ['nytimes','The New York Times',5994,'News dealers & newsstands','general'],
 ['wsj','The Wall Street Journal',5994,'News dealers & newsstands','general']
-
 ].map(([id,n,mcc,md,cat,o])=>({id,n,mcc,md,cat,...(o||{})}));
 
 let CARDS=[],CAL={},META={};
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const QD=new Date(),QK=QD.getFullYear()+'Q'+(Math.floor(QD.getMonth()/3)+1);
-const capTxt=c=>c?` (${c.amount>=1000?'$'+(c.amount/1000)+'k':'$'+c.amount}/${c.period==='year'?'yr':'quarter'} cap${c.shared?' on '+c.shared:''})`:'';
+const capTxt=c=>c?` (${c.amount>=1000?'$'+(c.amount/1000)+'k':'$'+c.amount}/${({year:'yr',quarter:'quarter',cycle:'billing cycle',month:'month'})[c.period]||c.period} cap${c.shared?' on '+c.shared:''})`:'';
 function matchWhen(w,c){
  if(!w)return true;
  if(w.cat&&!w.cat.includes(c.cat))return false;
@@ -545,6 +545,8 @@ function matchWhen(w,c){
  if(w.brand&&!(c.m&&w.brand.includes(c.m.brand)))return false;
  if(w.online&&!c.online)return false;
  if(w.night&&!c.night)return false;
+ if(w.applepay&&!c.applepay)return false;
+ if(w.mcc&&!(c.m&&w.mcc.includes(c.m.mcc)))return false;
  return true;
 }
 function earn(k,c,rot){
@@ -553,17 +555,21 @@ function earn(k,c,rot){
  if(k.rot&&rot.includes(c.cat)){const R=k.rot,cap=capTxt((CAL[R.calendar]||{}).cap);
   if(R.mode==='add'){why=(r&&x>k.base?`${xs(x)} ${r.note.toLowerCase()} + ${R.bonus}x quarterly bonus`:'Quarterly 5% category')+cap;x+=R.bonus}
   else if(R.rate>x){x=R.rate;why='Quarterly 5% category'+cap}}
+ for(const g of k.choice){const o=g.options.find(o=>picks(k,g).includes(o.id)&&optHit(o,c));
+  if(o&&g.rate>x){x=g.rate;why=`${g.auto?'If '+o.label+' is your top category':'Your '+g.rate+(k.cur==='cash'?'%':'x')+' pick: '+o.label}`+capTxt(g.cap)}}
  return[x,why];
 }
+const optHit=(o,c)=>(o.cats||[]).includes(c.cat)||!!(o.mcc&&c.m&&o.mcc.includes(c.m.mcc));
+const picks=(k,g)=>{const v=(S.choice[k.id]||{})[g.id];return Array.isArray(v)?v:(g.default||[])};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('cw-'+k));return v??d}catch(e){return d}};
-const SYNC=['wallet','vals','act2','man','portal','used','anniv'];
+const SYNC=['wallet','vals','act2','man','portal','used','anniv','choice'];
 let cloud=null,cloudTimer=null,cloudBusy=Promise.resolve();
 const hadLocal=(()=>{try{return localStorage.getItem('cw-wallet')!==null}catch(e){return false}})();
 const save=(k,v)=>{try{localStorage.setItem('cw-'+k,JSON.stringify(v))}catch(e){};if(SYNC.includes(k))scheduleCloud()};
-const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),anniv:load('anniv',{}),setup:null,wtab:'cards',credFilter:'all',openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'mcdonalds',cat:'dining',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
+const S={wallet:load('wallet',[]),vals:{...DEFV,...load('vals',{})},choice:load('choice',{}),applepay:true,man:load('man',{}),used:load('used',{}),anniv:load('anniv',{}),setup:null,wtab:'cards',credFilter:'all',openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'mcdonalds',cat:'dining',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+n.toFixed(2);
-const xs=x=>(Number.isInteger(x)?x:x.toFixed(1))+'x';
+const xs=x=>(Number.isInteger(x)?x:+x.toFixed(2))+'x';
 const cpp=card=>card.cur==='cash'?1:(+S.vals[card.cur]||1);
 
 const qlab=QK.replace(/(\d+)Q(\d)/,'Q$2 $1');
@@ -571,6 +577,12 @@ const ast=id=>S.act[id+':'+QK];
 const calQ=k=>((CAL[k.rot.calendar]||{}).quarters||{})[QK];
 const calCats=k=>{const e=calQ(k);return e?e.cats:(S.man[k.id]||[])};
 const cname=k=>`${ISS[k.iss].n} ${k.n}`;
+function choiceBox(k){
+ const gs=k.choice.map(g=>{const p=picks(k,g),sel=i=>`<select data-choice="${k.id}|${g.id}|${i}" aria-label="${esc(g.label)}, choice ${i+1}"><option value="">${g.enroll?'Not chosen':'None'}</option>${g.options.map(o=>`<option value="${o.id}" ${p[i]===o.id?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`;
+  return`<p><b>${esc(g.label)}</b>${g.auto?' · set what you expect it to be':''}</p><div class="csel">${Array.from({length:g.pick},(_,i)=>sel(i)).join('')}</div>`}).join('');
+ const empty=k.choice.some(g=>g.enroll&&!picks(k,g).length);
+ return`<div class="rem ${empty?'ask':''}">${gs}${empty?`<p class="small">Pick and enroll your categories with ${ISS[k.iss].n} each quarter, or everything earns 1%.</p>`:''}</div>`;
+}
 function remBox(k){
  const id=k.id,e=calQ(k),st=ast(id),arr=S.man[id]||[];
  const qc=Object.entries(CATS).filter(([c])=>!['general','airline','hotel','car','travel'].includes(c));
@@ -634,7 +646,7 @@ function renderWallet(){
  const held=CARDS.filter(k=>S.wallet.includes(k.id));
  const unTot=held.reduce((n,k)=>n+unusedCount(k),0);
  $('wallet').innerHTML=held.length?held.map(k=>{const bs=k.ben.filter(bActive),u=unusedCount(k);
-  return`<div class="wc"><div class="wrow"><i class="dot" style="background:${ISS[k.iss].c}"></i><div class="nm">${cname(k)}</div>${bs.length?`<button class="ubadge ${u?'has':''}" data-credfilter="${k.id}" aria-label="${u} unused credits on ${esc(cname(k))}">${u?u+' unused':'All used'}</button>`:''}<button class="x" data-rm="${k.id}" aria-label="Remove ${cname(k)}">×</button></div>${k.rot?remBox(k):''}</div>`}).join('')
+  return`<div class="wc"><div class="wrow"><i class="dot" style="background:${ISS[k.iss].c}"></i><div class="nm">${cname(k)}</div>${bs.length?`<button class="ubadge ${u?'has':''}" data-credfilter="${k.id}" aria-label="${u} unused credits on ${esc(cname(k))}">${u?u+' unused':'All used'}</button>`:''}<button class="x" data-rm="${k.id}" aria-label="Remove ${cname(k)}">×</button></div>${k.rot?remBox(k):''}${k.choice.length?choiceBox(k):''}</div>`}).join('')
   :'<p class="mute" style="margin:4px 0 0">No cards yet. Use <b>+ Add card</b> to put the cards you carry in your wallet.</p>';
  $('addBtn').setAttribute('aria-expanded',S.pick);$('picker').hidden=!S.pick;
  if(S.pick)renderPicker();
@@ -682,7 +694,7 @@ function renderPicker(){
  const pl=$('plist'),keep=S.plScroll||0;
  pl.innerHTML=Object.entries(ISS).map(([ik,v])=>{
   const ks=CARDS.filter(k=>k.iss===ik&&(!t||cname(k).toLowerCase().includes(t)));
-  return ks.length?`<div class="iss"><i class="dot" style="background:${v.c}"></i>${v.n}</div>`+ks.map(k=>{const h=S.wallet.includes(k.id);return`<div class="pi"><div class="nm">${k.n}${k.rot?'<span class="tag">Rotating 5%</span>':''}<small>${k.net} · ${k.fee?'$'+k.fee+'/yr':'$0'}</small></div><button data-add="${k.id}" ${h?'disabled':''}>${h?'Added':'Add'}</button></div>`}).join(''):'';
+  return ks.length?`<div class="iss"><i class="dot" style="background:${v.c}"></i>${v.n}</div>`+ks.map(k=>{const h=S.wallet.includes(k.id);return`<div class="pi"><div class="nm">${k.n}${k.rot?'<span class="tag">Rotating 5%</span>':''}${k.choice.length?'<span class="tag">Pick categories</span>':''}<small>${k.net} · ${k.fee?'$'+k.fee+'/yr':'$0'}</small></div><button data-add="${k.id}" ${h?'disabled':''}>${h?'Added':'Add'}</button></div>`}).join(''):'';
  }).join('')||'<p class="small mute">No card matches.</p>';
  pl.scrollTop=keep;
 }
@@ -709,18 +721,21 @@ function renderCtx(){
  const cat=curCat();let h='';
  if(BOOKABLE.includes(cat))h+=`<label class="tog"><input type="checkbox" id="portal" ${S.portal?'checked':''}> Include booking through card travel sites</label><p class="small mute" style="margin:-6px 0 0">Chase Travel, Amex Travel, Citi Travel and Capital One Travel. Turn off to rank booking direct only.</p>`;
  if(needs('online',cat))h+=`<label class="tog"><input type="checkbox" id="online" ${S.online?'checked':''}> Online or delivery order</label><p class="small mute" style="margin:-6px 0 0">Matters for your ${esc(holders('online',cat))}.</p>`;
+ if(needs('applepay',cat))h+=`<label class="tog"><input type="checkbox" id="applepay" ${S.applepay?'checked':''}> Paying with Apple Pay</label><p class="small mute" style="margin:-6px 0 0">Matters for your ${esc(holders('applepay',cat))}.</p>`;
  if(needs('night',cat)){const now=citiNightNow();h+=`<label class="tog"><input type="checkbox" id="night" ${S.night?'checked':''}> Friday or Saturday night (6pm–6am ET)</label><p class="small mute" style="margin:-6px 0 0">${now?'It\u2019s Citi Nights right now, so this is on.':'Set from the current time: not Citi Nights right now.'} Matters for your ${esc(holders('night',cat))}.</p>`}
  $('ctx').innerHTML=h;
 }
 function renderSettings(){
- $('vals').innerHTML=Object.entries(CUR).map(([k,v])=>`<label class="f" for="v-${k}">${v} (¢ per point)</label><input type="number" id="v-${k}" data-val="${k}" step="0.1" min="0" value="${S.vals[k]}">`).join('');
+ const used=new Set(CARDS.filter(k=>S.wallet.includes(k.id)&&k.cur!=='cash').map(k=>k.cur));
+ $('vals').innerHTML=used.size?'':'<p class="small mute">Add a card that earns points or miles to set what they are worth to you.</p>';
+ $('vals').innerHTML+=Object.entries(CUR).filter(([k])=>used.has(k)).map(([k,v])=>`<label class="f" for="v-${k}">${v} (¢ per point)</label><input type="number" id="v-${k}" data-val="${k}" step="0.1" min="0" value="${S.vals[k]}">`).join('');
 
 }
 
 function compute(){
  const m=S.mode==='m'?M.find(x=>x.id===S.mid):null;
  const cat=m?m.cat:S.cat;
- const c={cat,m,ch:BOOKABLE.includes(cat)?'direct':null,online:S.online,night:S.night};
+ const c={cat,m,ch:BOOKABLE.includes(cat)?'direct':null,online:S.online,night:S.night,applepay:S.applepay};
  const rows=CARDS.filter(k=>S.wallet.includes(k.id)).flatMap(k=>{
   if(m&&m.acc&&!m.acc.includes(k.net))return{k,out:true,why:m.accNote||`${k.net} not accepted here`,x:0,v:0};
   const one=cc=>{let x,why,flag='';
@@ -729,12 +744,14 @@ function compute(){
     if(inQ&&st==='no'){const alt=earn(k,cc,cats)[0];flag=`Activate ${qlab} categories to earn ${k.cur==='cash'?alt+'%':xs(alt)}`}
     else if(inQ&&!st)flag='Assumes you activated this quarter. Confirm in your wallet';
    }else[x,why]=earn(k,cc,[]);
+   for(const g of k.choice)if(g.enroll&&!picks(k,g).length&&g.options.some(o=>optHit(o,cc)))flag=`Choose your ${k.n} categories in your wallet to earn up to ${g.rate}%`;
    return{x,why,flag}};
   const row=(o,via,same)=>{const r=o.x*cpp(k);return{k,...o,via,same,r,v:r/100*S.amt}};
   const d=one(c);
   if(!c.ch)return[row(d,null)];
   if(!S.portal)return[row(d,'direct')];
-  const p=PORTAL[k.iss],viaP=one({...c,ch:p});
+  const p=PORTAL[k.iss];if(!p)return[row(d,'direct')];
+  const viaP=one({...c,ch:p});
   return viaP.x===d.x?[row(d,'direct',p)]:[row(viaP,p),row(d,'direct')];
  });
  const portal=r=>r.via&&r.via!=='direct'?1:0;
@@ -791,6 +808,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='online'){S.online=e.target.checked;render()}
  if(e.target.id==='night'){S.night=e.target.checked;render()}
+ if(e.target.id==='applepay'){S.applepay=e.target.checked;render()}
+ if(e.target.dataset&&e.target.dataset.choice){const[id,g,i]=e.target.dataset.choice.split('|'),k=CARDS.find(x=>x.id===id),G=k&&k.choice.find(x=>x.id===g);if(G){const a=[...picks(k,G)];a[+i]=e.target.value;const v=Array.from({length:G.pick},(_,j)=>a[j]||'').filter((x,j,arr)=>x&&arr.indexOf(x)===j);S.choice[id]={...(S.choice[id]||{}),[g]:v};save('choice',S.choice);renderWallet();render()}}
  if(e.target.dataset&&e.target.dataset.anniv&&!S.setup){setAnniv(e.target.dataset.anniv,e.target.value);renderWallet();render()}
  if(e.target.dataset&&e.target.dataset.ben){const[a,b]=e.target.dataset.ben.split('|');toggleBen(a,b)}
  if(e.target.id==='portal'){S.portal=e.target.checked;save('portal',S.portal);render()}
@@ -815,7 +834,7 @@ document.addEventListener('pointerdown',e=>{if(S.open&&!e.target.closest('.combo
 function boot(d){
  if(!d||!Array.isArray(d.cards))throw new Error('cards.json is missing its cards list');
  META=d;CAL=d.calendars||{};
- CARDS=d.cards.filter(k=>ISS[k.issuer]).map(k=>({id:k.id,iss:k.issuer,n:k.name,net:k.network,cur:k.currency,fee:+k.annualFee||0,base:+k.base.rate,baseNote:k.base.note,rules:k.rules||[],rot:k.rotating&&CAL[k.rotating.calendar]?k.rotating:null,src:k.sources||[],ver:k.verifiedAt,ben:Array.isArray(k.benefits)?k.benefits:[]}));
+ CARDS=d.cards.filter(k=>ISS[k.issuer]).map(k=>({id:k.id,iss:k.issuer,n:k.name,net:k.network,cur:k.currency,fee:+k.annualFee||0,base:+k.base.rate,baseNote:k.base.note,rules:k.rules||[],rot:k.rotating&&CAL[k.rotating.calendar]?k.rotating:null,src:k.sources||[],ver:k.verifiedAt,ben:Array.isArray(k.benefits)?k.benefits:[],choice:Array.isArray(k.choice)?k.choice.filter(g=>g&&Array.isArray(g.options)&&g.pick>0):[]}));
  const vd=new Date((d.verifiedAt||'')+'T12:00:00');
  $('ver').textContent=isNaN(vd)?'':`Card rules last verified ${vd.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} against each issuer's product pages.`;
  $('srcs').innerHTML=CARDS.map(k=>`<li>${esc(cname(k))}: ${k.src.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">source ${i+1}</a>`).join(', ')}${k.ver?` <span class="mute">(verified ${esc(k.ver)})</span>`:''}</li>`).join('');
@@ -825,13 +844,13 @@ function boot(d){
 }
 function resetAll(){
  try{for(const k of Object.keys(localStorage))if(k.startsWith('cw-'))localStorage.removeItem(k)}catch(e){}
- S.wallet=[];S.vals={ur:1.7,mr:1.7,ty:1.6,c1:1.7};S.act={};S.man={};S.portal=true;S.used={};S.anniv={};S.setup=null;S.openBen=new Set();
+ S.wallet=[];S.vals={...DEFV};S.choice={};S.act={};S.man={};S.portal=true;S.used={};S.anniv={};S.setup=null;S.openBen=new Set();
  if(cloud){clearTimeout(cloudTimer);const v=prefsDoc();cloudBusy=cloudBusy.then(()=>cloud.set(v)).then(()=>setSync('Your cards and settings are saved to your Claude account.')).catch(()=>setSync('Couldn’t clear your Claude account copy. Try again.'))}
  renderWallet();renderCtx();renderSettings();render();
  $('resetMsg').textContent='Cleared. Your wallet is empty and settings are back to the defaults.';
 }
 function setSync(t){const el=$('sync');if(el)el.textContent=t}
-function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,used:{...S.used},anniv:{...S.anniv},updatedAt:Date.now()}}
+function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,used:{...S.used},anniv:{...S.anniv},choice:JSON.parse(JSON.stringify(S.choice)),updatedAt:Date.now()}}
 function scheduleCloud(){
  if(!cloud)return;
  clearTimeout(cloudTimer);setSync('Saving to your Claude account…');
@@ -847,8 +866,9 @@ function applyPrefs(p){
  if(p.man&&typeof p.man==='object'){S.man={};for(const[k,v]of Object.entries(p.man))if(ids.has(k)&&Array.isArray(v))S.man[k]=v.filter(c=>cats.has(c))}
  if(typeof p.portal==='boolean')S.portal=p.portal;
  if(p.anniv&&typeof p.anniv==='object'){S.anniv={};for(const[k,v]of Object.entries(p.anniv))if(ids.has(k)&&Number.isInteger(v)&&v>=1&&v<=12)S.anniv[k]=v}
+ if(p.choice&&typeof p.choice==='object'){S.choice={};for(const[k,v]of Object.entries(p.choice)){const card=CARDS.find(x=>x.id===k);if(!card||!v||typeof v!=='object')continue;const o={};for(const g of card.choice)if(Array.isArray(v[g.id]))o[g.id]=v[g.id].filter(x=>g.options.some(op=>op.id===x)).slice(0,g.pick);S.choice[k]=o}}
  if(p.used&&typeof p.used==='object'){S.used={};for(const[k,v]of Object.entries(p.used))if(v===true&&k.length<90)S.used[k]=true}
- try{localStorage.setItem('cw-wallet',JSON.stringify(S.wallet));localStorage.setItem('cw-vals',JSON.stringify(S.vals));localStorage.setItem('cw-act2',JSON.stringify(S.act));localStorage.setItem('cw-man',JSON.stringify(S.man));localStorage.setItem('cw-portal',JSON.stringify(S.portal));localStorage.setItem('cw-used',JSON.stringify(S.used));localStorage.setItem('cw-anniv',JSON.stringify(S.anniv))}catch(e){}
+ try{localStorage.setItem('cw-wallet',JSON.stringify(S.wallet));localStorage.setItem('cw-vals',JSON.stringify(S.vals));localStorage.setItem('cw-act2',JSON.stringify(S.act));localStorage.setItem('cw-man',JSON.stringify(S.man));localStorage.setItem('cw-portal',JSON.stringify(S.portal));localStorage.setItem('cw-used',JSON.stringify(S.used));localStorage.setItem('cw-anniv',JSON.stringify(S.anniv));localStorage.setItem('cw-choice',JSON.stringify(S.choice))}catch(e){}
  renderWallet();renderCtx();renderSettings();render();
 }
 async function connectCloud(){

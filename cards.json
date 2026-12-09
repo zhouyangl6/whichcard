@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-12-08",
+  "verifiedAt": "2026-12-09",
   "notes": "Rules are checked in order; the first matching rule sets the rate, otherwise base applies. when.cat / when.channel / when.brand are lists; when.online and when.night must be true in the purchase context. Rotating: mode 'add' adds bonus on top of the matched rate, mode 'total' sets the rate to at least rate. cap is informational (not tracked). benefits: recurring credits; period is month|quarter|half|year|anniversary; match.merchants lists merchant ids, match.cats categories (scope says what qualifies), match.channel limits to that issuer's travel site, match.mcc limits to merchants with those codes (e.g. 5812 sit-down restaurants).",
   "categories": [
     "dining",
@@ -19,6 +19,12 @@
     "travel",
     "online",
     "utilities",
+    "telecom",
+    "home",
+    "fitness",
+    "office",
+    "shipping",
+    "electronics",
     "dept",
     "general"
   ],
@@ -69,7 +75,8 @@
           "cats": [
             "entertainment",
             "dining",
-            "utilities"
+            "utilities",
+            "telecom"
           ],
           "label": "Restaurants, entertainment, utilities"
         },
@@ -1518,6 +1525,1818 @@
         "https://www.discover.com/credit-cards/"
       ],
       "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "inkp",
+      "issuer": "chase",
+      "name": "Ink Business Preferred",
+      "network": "Visa",
+      "currency": "ur",
+      "annualFee": 95,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "airline",
+              "hotel",
+              "car",
+              "travel",
+              "transit",
+              "shipping",
+              "telecom"
+            ]
+          },
+          "rate": 3,
+          "note": "Travel, shipping, internet, cable & phone",
+          "cap": {
+            "amount": 150000,
+            "period": "year",
+            "shared": "combined categories"
+          }
+        }
+      ],
+      "sources": [
+        "https://creditcards.chase.com/business-credit-cards/ink/business-preferred"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "inkc",
+      "issuer": "chase",
+      "name": "Ink Business Cash",
+      "network": "Visa",
+      "currency": "ur",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "office",
+              "telecom"
+            ]
+          },
+          "rate": 5,
+          "note": "Office supply stores, internet, cable & phone",
+          "cap": {
+            "amount": 25000,
+            "period": "year",
+            "shared": "combined"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "gas",
+              "dining"
+            ]
+          },
+          "rate": 2,
+          "note": "Gas stations & restaurants",
+          "cap": {
+            "amount": 25000,
+            "period": "year",
+            "shared": "combined"
+          }
+        }
+      ],
+      "sources": [
+        "https://creditcards.chase.com/a1/Business0626?filter=cashback",
+        "https://www.chase.com/personal/credit-cards/education/chase-cards/ink-business-preferred-vs-ink-business-cash"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "inku",
+      "issuer": "chase",
+      "name": "Ink Business Unlimited",
+      "network": "Visa",
+      "currency": "ur",
+      "annualFee": 0,
+      "base": {
+        "rate": 1.5
+      },
+      "rules": [],
+      "sources": [
+        "https://creditcards.chase.com/a1/Business0626?filter=cashback"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "unitedx",
+      "issuer": "chase",
+      "name": "United Explorer",
+      "network": "Visa",
+      "currency": "united",
+      "annualFee": 150,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "united"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 3,
+          "note": "United purchases made directly with United"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 2,
+          "note": "Dining, incl. eligible delivery"
+        },
+        {
+          "when": {
+            "cat": [
+              "hotel"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 2,
+          "note": "Hotel stays booked directly with the hotel"
+        }
+      ],
+      "sources": [
+        "https://www.chase.com/personal/credit-cards/united/united-explorer-card",
+        "https://www2.theexplorercard.com/rewards-cards/explorer-card"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "swplus",
+      "issuer": "chase",
+      "name": "Southwest Rapid Rewards Plus",
+      "network": "Visa",
+      "currency": "sw",
+      "annualFee": 99,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "southwest"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 2,
+          "note": "Southwest Airlines purchases"
+        },
+        {
+          "when": {
+            "cat": [
+              "gas",
+              "grocery"
+            ]
+          },
+          "rate": 2,
+          "note": "Gas stations & grocery stores",
+          "cap": {
+            "amount": 5000,
+            "period": "year",
+            "shared": "combined"
+          }
+        }
+      ],
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/southwest/plus",
+        "https://www.southwest.com/rapid-rewards/partners/credit-cards/consumer-cards/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "boundless",
+      "issuer": "chase",
+      "name": "Marriott Bonvoy Boundless",
+      "network": "Visa",
+      "currency": "marriott",
+      "annualFee": 95,
+      "base": {
+        "rate": 2
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "marriott"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 6,
+          "note": "Hotels participating in Marriott Bonvoy"
+        },
+        {
+          "when": {
+            "cat": [
+              "grocery",
+              "gas",
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Grocery stores, gas stations & dining",
+          "cap": {
+            "amount": 6000,
+            "period": "year",
+            "shared": "combined"
+          }
+        }
+      ],
+      "sources": [
+        "https://marriott.chase.com/boundless",
+        "https://creditcards.chase.com/travel-credit-cards/marriott-bonvoy/boundless"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "hyattc",
+      "issuer": "chase",
+      "name": "World of Hyatt",
+      "network": "Visa",
+      "currency": "hyatt",
+      "annualFee": 95,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "hyatt"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 4,
+          "note": "Qualifying purchases at Hyatt hotels"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 2,
+          "note": "Airline tickets bought directly from the airline"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "transit",
+              "fitness"
+            ]
+          },
+          "rate": 2,
+          "note": "Restaurants, local transit & commuting, gyms"
+        }
+      ],
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card",
+        "https://www.chase.com/personal/credit-cards/hyatt/world-hyatt/calculate-points"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "bce",
+      "issuer": "amex",
+      "name": "Blue Cash Everyday",
+      "network": "Amex",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "grocery"
+            ]
+          },
+          "rate": 3,
+          "note": "U.S. supermarkets",
+          "cap": {
+            "amount": 6000,
+            "period": "year"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "online"
+            ]
+          },
+          "rate": 3,
+          "note": "U.S. online retail",
+          "cap": {
+            "amount": 6000,
+            "period": "year"
+          }
+        },
+        {
+          "when": {
+            "cat": [
+              "gas"
+            ]
+          },
+          "rate": 3,
+          "note": "U.S. gas stations",
+          "cap": {
+            "amount": 6000,
+            "period": "year"
+          }
+        }
+      ],
+      "sources": [
+        "https://global.americanexpress.com/card-benefits/detail/blue-cash-everyday-321/blue-cash-everyday/",
+        "https://www.americanexpress.com/en-us/account/get-started/bce/earn-rewards"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "green",
+      "issuer": "amex",
+      "name": "Green Card",
+      "network": "Amex",
+      "currency": "mr",
+      "annualFee": 150,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "transit",
+              "airline",
+              "hotel",
+              "car",
+              "travel"
+            ]
+          },
+          "rate": 3,
+          "note": "Restaurants worldwide, transit & travel"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/us/rewards-info/view-cards.html"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "dgold",
+      "issuer": "amex",
+      "name": "Delta SkyMiles Gold",
+      "network": "Amex",
+      "currency": "delta",
+      "annualFee": 150,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "delta"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 2,
+          "note": "Purchases made directly with Delta"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "grocery"
+            ]
+          },
+          "rate": 2,
+          "note": "Restaurants & U.S. supermarkets"
+        }
+      ],
+      "sources": [
+        "https://global.americanexpress.com/card-benefits/detail/delta-gold-miles-earn/delta-gold"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "ride",
+          "name": "Rideshare credit",
+          "amount": 10,
+          "period": "month",
+          "scope": "U.S. rideshare with select providers, after first card renewal",
+          "match": {
+            "merchants": [
+              "uber",
+              "lyft"
+            ]
+          },
+          "enroll": true
+        }
+      ]
+    },
+    {
+      "id": "dplat",
+      "issuer": "amex",
+      "name": "Delta SkyMiles Platinum",
+      "network": "Amex",
+      "currency": "delta",
+      "annualFee": 350,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "delta"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 3,
+          "note": "Purchases made directly with Delta"
+        },
+        {
+          "when": {
+            "cat": [
+              "hotel"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 3,
+          "note": "Hotels booked directly"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "grocery"
+            ]
+          },
+          "rate": 2,
+          "note": "Restaurants & U.S. supermarkets"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/en-us/account/get-started/deltaplatinum/earn-rewards",
+        "https://global.americanexpress.com/card-benefits/view-all/delta-platinum"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "ride",
+          "name": "Rideshare credit",
+          "amount": 10,
+          "period": "month",
+          "scope": "U.S. rideshare with select providers",
+          "match": {
+            "merchants": [
+              "uber",
+              "lyft"
+            ]
+          },
+          "enroll": true
+        },
+        {
+          "id": "resy",
+          "name": "Resy credit",
+          "amount": 10,
+          "period": "month",
+          "scope": "Qualifying U.S. Resy restaurants",
+          "match": {
+            "cats": [
+              "dining"
+            ],
+            "mcc": [
+              5812
+            ]
+          },
+          "enroll": true
+        },
+        {
+          "id": "stays",
+          "name": "Delta Stays credit",
+          "amount": 150,
+          "period": "year",
+          "scope": "Prepaid hotels or vacation rentals on delta.com/stays"
+        }
+      ]
+    },
+    {
+      "id": "dres",
+      "issuer": "amex",
+      "name": "Delta SkyMiles Reserve",
+      "network": "Amex",
+      "currency": "delta",
+      "annualFee": 650,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "delta"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 3,
+          "note": "Purchases made directly with Delta"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/delta-skymiles-reserve-american-express-card/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "ride",
+          "name": "Rideshare credit",
+          "amount": 10,
+          "period": "month",
+          "scope": "U.S. rideshare with select providers",
+          "match": {
+            "merchants": [
+              "uber",
+              "lyft"
+            ]
+          },
+          "enroll": true
+        },
+        {
+          "id": "resy",
+          "name": "Resy credit",
+          "amount": 20,
+          "period": "month",
+          "scope": "Qualifying U.S. Resy restaurants",
+          "match": {
+            "cats": [
+              "dining"
+            ],
+            "mcc": [
+              5812
+            ]
+          },
+          "enroll": true
+        }
+      ]
+    },
+    {
+      "id": "surpass",
+      "issuer": "amex",
+      "name": "Hilton Honors Surpass",
+      "network": "Amex",
+      "currency": "hilton",
+      "annualFee": 150,
+      "base": {
+        "rate": 3
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "hilton"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 12,
+          "note": "Directly with hotels & resorts in the Hilton portfolio"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "grocery",
+              "gas"
+            ]
+          },
+          "rate": 6,
+          "note": "U.S. restaurants, supermarkets & gas stations"
+        },
+        {
+          "when": {
+            "cat": [
+              "online"
+            ]
+          },
+          "rate": 4,
+          "note": "U.S. online retail"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-surpass/",
+        "https://global.americanexpress.com/card-benefits/detail/hilton-honors-bonus-points-hs/hilton-surpass"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "hilton",
+          "name": "Hilton credit",
+          "amount": 50,
+          "period": "quarter",
+          "scope": "Purchases directly with a Hilton property",
+          "match": {
+            "merchants": [
+              "hilton"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "aspire",
+      "issuer": "amex",
+      "name": "Hilton Honors Aspire",
+      "network": "Amex",
+      "currency": "hilton",
+      "annualFee": 550,
+      "base": {
+        "rate": 3
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "hilton"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 14,
+          "note": "Directly with hotels & resorts in the Hilton portfolio"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ],
+            "channel": [
+              "direct",
+              "amex"
+            ]
+          },
+          "rate": 7,
+          "note": "Flights booked directly or through Amex Travel"
+        },
+        {
+          "when": {
+            "cat": [
+              "car"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 7,
+          "note": "Car rentals booked directly"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 7,
+          "note": "U.S. restaurants"
+        }
+      ],
+      "sources": [
+        "https://global.americanexpress.com/card-benefits/detail/hilton-honors-bonus-points-aspire/hilton-aspire",
+        "https://www.americanexpress.com/us/credit-cards/card-application/apply/member/terms/hilton-honors-aspire-credit-card/36182-11-0/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "flight",
+          "name": "Flight credit",
+          "amount": 50,
+          "period": "quarter",
+          "scope": "Airfare directly with an airline or through Amex Travel",
+          "match": {
+            "cats": [
+              "airline"
+            ]
+          }
+        },
+        {
+          "id": "resort",
+          "name": "Hilton resort credit",
+          "amount": 200,
+          "period": "half",
+          "scope": "Eligible purchases directly with participating Hilton Resorts",
+          "match": {
+            "merchants": [
+              "hilton"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "brilliant",
+      "issuer": "amex",
+      "name": "Marriott Bonvoy Brilliant",
+      "network": "Amex",
+      "currency": "marriott",
+      "annualFee": 650,
+      "base": {
+        "rate": 2
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "marriott"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 6,
+          "note": "Hotels participating in Marriott Bonvoy"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 3,
+          "note": "Flights booked directly with airlines"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining"
+            ]
+          },
+          "rate": 3,
+          "note": "Restaurants worldwide"
+        }
+      ],
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/marriott-bonvoy-brilliant/",
+        "https://global.americanexpress.com/card-benefits/detail/earn-points/marriott-bonvoy-brilliant"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "dining",
+          "name": "Brilliant dining credit",
+          "amount": 25,
+          "period": "month",
+          "scope": "Restaurants worldwide",
+          "match": {
+            "cats": [
+              "dining"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bbp",
+      "issuer": "amex",
+      "name": "Blue Business Plus",
+      "network": "Amex",
+      "currency": "mr",
+      "annualFee": 0,
+      "base": {
+        "rate": 2,
+        "note": "2x on the first $50k each calendar year, then 1x"
+      },
+      "rules": [],
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-blue-business-plus-credit-card-amex/30214/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "bizgold",
+      "issuer": "amex",
+      "name": "Business Gold",
+      "network": "Amex",
+      "currency": "mr",
+      "annualFee": 375,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "airline",
+              "hotel"
+            ],
+            "channel": [
+              "amex"
+            ]
+          },
+          "rate": 3,
+          "note": "Flights & prepaid hotels on Amex Travel"
+        }
+      ],
+      "sources": [
+        "https://global.americanexpress.com/card-benefits/detail/4x-membership-rewards-points/business-gold",
+        "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-gold-card-amex/61462/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "flex",
+          "name": "Flexible business credit",
+          "amount": 20,
+          "period": "month",
+          "scope": "Select merchants such as FedEx, Grubhub and office supply stores",
+          "match": {
+            "merchants": [
+              "fedex",
+              "staples",
+              "officedepot",
+              "grubhub"
+            ]
+          },
+          "enroll": true
+        },
+        {
+          "id": "chatgpt",
+          "name": "ChatGPT Business credit",
+          "amount": 300,
+          "period": "year",
+          "scope": "ChatGPT Business subscription",
+          "enroll": true
+        }
+      ],
+      "choice": [
+        {
+          "id": "top2",
+          "label": "4x on your top 2 categories each billing cycle",
+          "pick": 2,
+          "rate": 4,
+          "auto": true,
+          "cap": {
+            "amount": 150000,
+            "period": "year",
+            "shared": "combined"
+          },
+          "default": [
+            "dining",
+            "gas"
+          ],
+          "options": [
+            {
+              "id": "dining",
+              "label": "U.S. restaurants",
+              "cats": [
+                "dining"
+              ]
+            },
+            {
+              "id": "gas",
+              "label": "U.S. gas stations",
+              "cats": [
+                "gas"
+              ]
+            },
+            {
+              "id": "transit",
+              "label": "Transit",
+              "cats": [
+                "transit"
+              ]
+            },
+            {
+              "id": "electronics",
+              "label": "Electronics, software & cloud",
+              "cats": [
+                "electronics"
+              ]
+            },
+            {
+              "id": "wireless",
+              "label": "U.S. wireless phone service",
+              "mcc": [
+                4814
+              ]
+            },
+            {
+              "id": "ads",
+              "label": "Advertising in select media",
+              "cats": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ccash",
+      "issuer": "citi",
+      "name": "Custom Cash",
+      "network": "Mastercard",
+      "currency": "ty",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "citi"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels, car rentals & attractions on Citi Travel"
+        }
+      ],
+      "sources": [
+        "https://www.citi.com/credit-cards/citi-custom-cash-credit-card",
+        "https://www.citi.com/usc/Multi/Featured/default.htm"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [],
+      "choice": [
+        {
+          "id": "top",
+          "label": "5% on your top category each billing cycle",
+          "pick": 1,
+          "rate": 5,
+          "auto": true,
+          "cap": {
+            "amount": 500,
+            "period": "cycle"
+          },
+          "default": [
+            "dining"
+          ],
+          "options": [
+            {
+              "id": "dining",
+              "label": "Restaurants",
+              "cats": [
+                "dining"
+              ]
+            },
+            {
+              "id": "gas",
+              "label": "Gas stations",
+              "cats": [
+                "gas"
+              ]
+            },
+            {
+              "id": "grocery",
+              "label": "Grocery stores",
+              "cats": [
+                "grocery"
+              ]
+            },
+            {
+              "id": "travel",
+              "label": "Select travel",
+              "cats": [
+                "airline",
+                "hotel",
+                "travel"
+              ]
+            },
+            {
+              "id": "transit",
+              "label": "Select transit",
+              "cats": [
+                "transit"
+              ]
+            },
+            {
+              "id": "streaming",
+              "label": "Select streaming",
+              "cats": [
+                "streaming"
+              ]
+            },
+            {
+              "id": "drugstore",
+              "label": "Drugstores",
+              "cats": [
+                "drugstore"
+              ]
+            },
+            {
+              "id": "home",
+              "label": "Home improvement stores",
+              "cats": [
+                "home"
+              ]
+            },
+            {
+              "id": "fitness",
+              "label": "Fitness clubs",
+              "cats": [
+                "fitness"
+              ]
+            },
+            {
+              "id": "live",
+              "label": "Live entertainment",
+              "cats": [
+                "entertainment"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aaplat",
+      "issuer": "citi",
+      "name": "AAdvantage Platinum Select",
+      "network": "Mastercard",
+      "currency": "aa",
+      "annualFee": 99,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "american"
+            ],
+            "channel": [
+              "direct"
+            ]
+          },
+          "rate": 2,
+          "note": "Eligible American Airlines purchases"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "gas"
+            ]
+          },
+          "rate": 2,
+          "note": "Restaurants & gas stations"
+        }
+      ],
+      "sources": [
+        "https://www.citi.com/credit-cards/citi-aadvantage-platinum-select-world-elite-mastercard"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "qs",
+      "issuer": "c1",
+      "name": "Quicksilver",
+      "network": "Mastercard",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1.5
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels, vacation rentals & rental cars on Capital One Travel"
+        }
+      ],
+      "sources": [
+        "https://www.capitalone.com/credit-cards/quicksilver/",
+        "https://www.capitalone.com/learn-grow/money-management/cash-back-credit-cards-from-capital-one/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "vone",
+      "issuer": "c1",
+      "name": "VentureOne",
+      "network": "Visa",
+      "currency": "c1",
+      "annualFee": 0,
+      "base": {
+        "rate": 1.25
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel",
+              "car"
+            ],
+            "channel": [
+              "c1"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels, vacation rentals & rental cars on Capital One Travel"
+        }
+      ],
+      "sources": [
+        "https://www.capitalone.com/learn-grow/money-management/credit-cards-rewards-benefits/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "wfac",
+      "issuer": "wf",
+      "name": "Active Cash",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 2
+      },
+      "rules": [],
+      "sources": [
+        "https://www.wellsfargo.com/credit-cards/active-cash/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "wfauto",
+      "issuer": "wf",
+      "name": "Autograph",
+      "network": "Visa",
+      "currency": "wf",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "telecom"
+            ],
+            "mcc": [
+              4814
+            ]
+          },
+          "rate": 3,
+          "note": "Phone plans"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "gas",
+              "ev",
+              "transit",
+              "streaming",
+              "airline",
+              "hotel",
+              "car",
+              "travel"
+            ]
+          },
+          "rate": 3,
+          "note": "Restaurants, travel, gas & EV, transit, popular streaming"
+        }
+      ],
+      "sources": [
+        "https://www.wellsfargo.com/cgautograph",
+        "https://www.wellsfargo.com/credit-cards/autograph-visa/streaming/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "wfjny",
+      "issuer": "wf",
+      "name": "Autograph Journey",
+      "network": "Visa",
+      "currency": "wf",
+      "annualFee": 95,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "hotel"
+            ]
+          },
+          "rate": 5,
+          "note": "Hotels"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline"
+            ]
+          },
+          "rate": 4,
+          "note": "Airlines"
+        },
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "car",
+              "travel"
+            ]
+          },
+          "rate": 3,
+          "note": "Restaurants & other travel"
+        }
+      ],
+      "sources": [
+        "https://www.nerdwallet.com/credit-cards/reviews/wells-fargo-autograph-journey",
+        "https://www.creditcards.com/credit-cards/wells-fargo-autograph-journey-card/?catid=2542"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "air",
+          "name": "Airline credit",
+          "amount": 50,
+          "period": "anniversary",
+          "scope": "First airline purchase of $50+ each card year",
+          "match": {
+            "cats": [
+              "airline"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boacc",
+      "issuer": "boa",
+      "name": "Customized Cash Rewards",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "grocery",
+              "wholesale"
+            ]
+          },
+          "rate": 2,
+          "note": "Grocery stores & wholesale clubs",
+          "cap": {
+            "amount": 2500,
+            "period": "quarter",
+            "shared": "choice + grocery + wholesale"
+          }
+        }
+      ],
+      "sources": [
+        "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/cash-back-category-choices/",
+        "https://www.managerewardsonline.bankofamerica.com/cms/published/root/duo/sharedContent/pdf/cash/CW2_202308_D_ADA.pdf"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [],
+      "choice": [
+        {
+          "id": "c3",
+          "label": "3% choice category",
+          "pick": 1,
+          "rate": 3,
+          "cap": {
+            "amount": 2500,
+            "period": "quarter",
+            "shared": "choice + grocery + wholesale"
+          },
+          "default": [
+            "gas"
+          ],
+          "options": [
+            {
+              "id": "gas",
+              "label": "Gas & EV charging",
+              "cats": [
+                "gas",
+                "ev"
+              ]
+            },
+            {
+              "id": "online",
+              "label": "Online shopping, incl. cable, streaming, internet & phone",
+              "cats": [
+                "online",
+                "streaming",
+                "telecom"
+              ]
+            },
+            {
+              "id": "dining",
+              "label": "Dining",
+              "cats": [
+                "dining"
+              ]
+            },
+            {
+              "id": "travel",
+              "label": "Travel",
+              "cats": [
+                "airline",
+                "hotel",
+                "car",
+                "travel"
+              ]
+            },
+            {
+              "id": "drugstore",
+              "label": "Drugstores",
+              "cats": [
+                "drugstore"
+              ]
+            },
+            {
+              "id": "home",
+              "label": "Home improvement & furnishings",
+              "cats": [
+                "home"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boauc",
+      "issuer": "boa",
+      "name": "Unlimited Cash Rewards",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1.5
+      },
+      "rules": [],
+      "sources": [
+        "https://www.bankofamerica.com/credit-cards/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "boatr",
+      "issuer": "boa",
+      "name": "Travel Rewards",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1.5,
+        "note": "1.5 points per $1, worth 1¢ toward travel and dining"
+      },
+      "rules": [],
+      "sources": [
+        "https://www.bankofamerica.com/credit-cards/products/travel-rewards-credit-card/"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "boapr",
+      "issuer": "boa",
+      "name": "Premium Rewards",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 95,
+      "base": {
+        "rate": 1.5
+      },
+      "rules": [
+        {
+          "when": {
+            "cat": [
+              "dining",
+              "airline",
+              "hotel",
+              "car",
+              "travel"
+            ]
+          },
+          "rate": 2,
+          "note": "Travel & dining"
+        }
+      ],
+      "sources": [
+        "https://www.bankofamerica.com/credit-cards/point-rewards-credit-cards/",
+        "https://www.privatebank.bankofamerica.com/solutions/credit-cards.html"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "air",
+          "name": "Airline incidental credit",
+          "amount": 100,
+          "period": "year",
+          "scope": "Seat upgrades, baggage fees, in-flight services, airline lounge fees",
+          "match": {
+            "cats": [
+              "airline"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "usbcash",
+      "issuer": "usb",
+      "name": "Cash+",
+      "network": "Visa",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [],
+      "sources": [
+        "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html",
+        "https://cashplus.usbank.com/content/dam/usbankrewards/pdf/USR-16476_Cash_plus_Categories_CM_V1.pdf"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [],
+      "choice": [
+        {
+          "id": "c5",
+          "label": "5% categories",
+          "pick": 2,
+          "rate": 5,
+          "cap": {
+            "amount": 2000,
+            "period": "quarter",
+            "shared": "combined"
+          },
+          "default": [],
+          "enroll": true,
+          "options": [
+            {
+              "id": "tv",
+              "label": "TV, internet & streaming",
+              "cats": [
+                "streaming"
+              ],
+              "mcc": [
+                4899
+              ]
+            },
+            {
+              "id": "utilities",
+              "label": "Home utilities",
+              "cats": [
+                "utilities"
+              ]
+            },
+            {
+              "id": "ground",
+              "label": "Ground transportation",
+              "cats": [
+                "transit"
+              ]
+            },
+            {
+              "id": "clothing",
+              "label": "Select clothing stores",
+              "mcc": [
+                5651,
+                5661,
+                5691
+              ]
+            },
+            {
+              "id": "cell",
+              "label": "Cell phone providers",
+              "mcc": [
+                4814
+              ]
+            },
+            {
+              "id": "electronics",
+              "label": "Electronics stores",
+              "cats": [
+                "electronics"
+              ]
+            },
+            {
+              "id": "gym",
+              "label": "Gyms & fitness centers",
+              "cats": [
+                "fitness"
+              ]
+            },
+            {
+              "id": "fastfood",
+              "label": "Fast food",
+              "mcc": [
+                5814
+              ]
+            },
+            {
+              "id": "sporting",
+              "label": "Sporting goods stores",
+              "mcc": [
+                5941,
+                5655
+              ]
+            },
+            {
+              "id": "dept",
+              "label": "Department stores",
+              "cats": [
+                "dept"
+              ]
+            },
+            {
+              "id": "furniture",
+              "label": "Furniture stores",
+              "mcc": [
+                5712
+              ]
+            },
+            {
+              "id": "movies",
+              "label": "Movie theaters",
+              "mcc": [
+                7832
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "label": "2% everyday category",
+          "pick": 1,
+          "rate": 2,
+          "default": [],
+          "enroll": true,
+          "options": [
+            {
+              "id": "gas",
+              "label": "Gas & EV charging",
+              "cats": [
+                "gas",
+                "ev"
+              ]
+            },
+            {
+              "id": "grocery",
+              "label": "Grocery stores",
+              "cats": [
+                "grocery"
+              ]
+            },
+            {
+              "id": "dining",
+              "label": "Restaurants",
+              "cats": [
+                "dining"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "applec",
+      "issuer": "apple",
+      "name": "Apple Card",
+      "network": "Mastercard",
+      "currency": "cash",
+      "annualFee": 0,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "apple"
+            ]
+          },
+          "rate": 3,
+          "note": "Purchases from Apple"
+        },
+        {
+          "when": {
+            "brand": [
+              "nike",
+              "walgreens",
+              "exxonmobil",
+              "uber",
+              "ace",
+              "bookingcom",
+              "hertz",
+              "chargepoint"
+            ],
+            "applepay": true
+          },
+          "rate": 3,
+          "note": "Select merchants with Apple Pay"
+        },
+        {
+          "when": {
+            "applepay": true
+          },
+          "rate": 2,
+          "note": "Paying with Apple Pay"
+        }
+      ],
+      "sources": [
+        "https://www.apple.com/apple-card/",
+        "https://support.apple.com/en-us/120400"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": []
+    },
+    {
+      "id": "biltob",
+      "issuer": "bilt",
+      "name": "Obsidian",
+      "network": "Mastercard",
+      "currency": "bilt",
+      "annualFee": 95,
+      "base": {
+        "rate": 1
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "lyft"
+            ]
+          },
+          "rate": 3,
+          "note": "Lyft, after linking accounts"
+        },
+        {
+          "when": {
+            "cat": [
+              "airline",
+              "hotel",
+              "car",
+              "travel"
+            ]
+          },
+          "rate": 2,
+          "note": "Other travel"
+        }
+      ],
+      "sources": [
+        "https://www.bilt.com/card",
+        "https://support.biltrewards.com/hc/en-us/articles/42648880265869-Bilt-Card-2-0-Benefits-Overview"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "hotel",
+          "name": "Bilt Travel hotel credit",
+          "amount": 100,
+          "period": "year",
+          "scope": "Hotels booked through Bilt Travel"
+        }
+      ],
+      "choice": [
+        {
+          "id": "c3",
+          "label": "3x choice category (set once a year)",
+          "pick": 1,
+          "rate": 3,
+          "default": [
+            "dining"
+          ],
+          "options": [
+            {
+              "id": "dining",
+              "label": "Dining",
+              "cats": [
+                "dining"
+              ]
+            },
+            {
+              "id": "grocery",
+              "label": "Grocery (up to $25k a year)",
+              "cats": [
+                "grocery"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biltpd",
+      "issuer": "bilt",
+      "name": "Palladium",
+      "network": "Mastercard",
+      "currency": "bilt",
+      "annualFee": 495,
+      "base": {
+        "rate": 2
+      },
+      "rules": [
+        {
+          "when": {
+            "brand": [
+              "lyft"
+            ]
+          },
+          "rate": 4,
+          "note": "Lyft, after linking accounts"
+        }
+      ],
+      "sources": [
+        "https://www.bilt.com/card",
+        "https://www.bilt.com/card/palladium"
+      ],
+      "verifiedAt": "2026-12-09",
+      "benefits": [
+        {
+          "id": "hotel",
+          "name": "Bilt Travel hotel credit",
+          "amount": 400,
+          "period": "year",
+          "scope": "Hotels booked through Bilt Travel"
+        },
+        {
+          "id": "biltcash",
+          "name": "Annual Bilt Cash",
+          "amount": 200,
+          "period": "year",
+          "scope": "Bilt Cash to spend across the Bilt ecosystem"
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,8 @@
 # WhichCard (usewhichcard.com)
 
 A static web app that ranks your credit cards by rewards for a merchant or category.
+It covers 50 popular U.S. cards from Chase, Amex, Citi, Capital One, Discover, Wells Fargo,
+Bank of America, U.S. Bank, Apple and Bilt.
 
 - `index.html`: the app (no build step, no server code)
 - `cards.json`: every card's earning rules, sources and verification dates
@@ -23,3 +25,7 @@ Each visitor's wallet and settings are saved in their own browser.
 
 Edit `cards.json` (keep it valid JSON) and push. Each card has `rules` checked in order,
 `base`, optional `rotating`, `sources` and `verifiedAt`.
+Cards where you pick your bonus categories (Citi Custom Cash, Bank of America Customized Cash,
+U.S. Bank Cash+, Amex Business Gold, Bilt Obsidian) use `choice`: groups of `options`
+(`cats` and/or `mcc`), how many to `pick`, the `rate`, and a `default`. Users set their picks in the wallet.
+Run `sh tests/run.sh` before pushing.

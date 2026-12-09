@@ -11,18 +11,18 @@ const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('FAIL:',
 
 // Expected merchant -> {card.credit} for a wallet holding every card with credits.
 const EXPECT = {
-  uber: ['plat.uber', 'plat.uberone', 'gold.uber', 'csr.travel'],
-  ubereats: ['plat.uber', 'plat.uberone', 'gold.uber'],
-  lyft: ['csr.lyft', 'csr.travel'],
+  uber: ['plat.uber', 'plat.uberone', 'gold.uber', 'csr.travel', 'dgold.ride', 'dplat.ride', 'dres.ride'],
+  ubereats: ['plat.uber', 'plat.uberone', 'gold.uber', 'brilliant.dining'],
+  lyft: ['csr.lyft', 'csr.travel', 'dgold.ride', 'dplat.ride', 'dres.ride'],
   stubhub: ['csr.stubhub'], viagogo: ['csr.stubhub'],
-  doordash: ['csr.doordash'], restaurant: ['csr.dining', 'plat.resy', 'gold.resy'],
-  dunkin: ['gold.dunkin'], mcdonalds: [],
-  grubhub: ['gold.dining'], cheesecake: ['gold.dining', 'csr.dining', 'plat.resy', 'gold.resy'],
+  doordash: ['csr.doordash', 'brilliant.dining'], restaurant: ['csr.dining', 'plat.resy', 'gold.resy', 'dplat.resy', 'dres.resy', 'brilliant.dining'],
+  dunkin: ['gold.dunkin', 'brilliant.dining'], mcdonalds: ['brilliant.dining'],
+  grubhub: ['gold.dining', 'bizgold.flex', 'brilliant.dining'], cheesecake: ['gold.dining', 'csr.dining', 'plat.resy', 'gold.resy', 'dplat.resy', 'dres.resy', 'brilliant.dining'],
   disneyplus: ['plat.digital', 'bcp.disney'], hulu: ['plat.digital', 'bcp.disney'], nytimes: ['plat.digital'],
   lululemon: ['plat.lulu'], walmart: ['plat.walmartplus'], equinox: ['plat.equinox'], clear: ['plat.clear'],
   oura: ['plat.oura'], peloton: ['csr.peloton'], blacklane: ['se.blacklane', 'csr.travel'],
   bestbuy: ['se.splurge'], livenation: ['se.splurge'],
-  costco: [], target: [], shell: [],
+  costco: [], target: [], shell: [], fedex: ['bizgold.flex'], staples: ['bizgold.flex'], hilton: ['aspire.resort','csp.hotel','csr.edit','csr.selecthotels','csr.travel','plat.hotel','se.hotel','sp.hotel','surpass.hilton','vx.travel'],
 };
 
 const wallet = data.cards.filter(c => c.benefits && c.benefits.length).map(c => c.id);
@@ -83,8 +83,8 @@ setTimeout(() => {
   for (const c of data.cards) for (const b of (c.benefits || [])) {
     ok(['month', 'quarter', 'half', 'year', 'anniversary'].includes(b.period), `${c.id}.${b.id}: period ${b.period}`);
     ok(typeof b.amount === 'number' && b.amount > 0, `${c.id}.${b.id}: amount`);
-    for (const m of (b.match.merchants || [])) ok(mids.has(m), `${c.id}.${b.id}: merchant "${m}" exists in the search list`);
-    for (const cat of (b.match.cats || [])) ok(data.categories.includes(cat), `${c.id}.${b.id}: category "${cat}"`);
+    for (const m of ((b.match || {}).merchants || [])) ok(mids.has(m), `${c.id}.${b.id}: merchant "${m}" exists in the search list`);
+    for (const cat of ((b.match || {}).cats || [])) ok(data.categories.includes(cat), `${c.id}.${b.id}: category "${cat}"`);
   }
   // 7) Card-anniversary credits: manual until a month is set, then keyed to the card year
   pick('lyft');
