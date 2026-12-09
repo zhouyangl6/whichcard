@@ -15,14 +15,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: precise, quick, a tool used at the checkout line.
-   IDEA: a payment routing slip — the purchase travels merchant → MCC → category → issuer rules → winner.
-   PICTURE: the live pipeline plus a large mint field holding the winning card and its return.
+   IDEA: four plain cards on a quiet page: banner, wallet, purchase, results; each section has an icon tile and a one-line purpose.
+   PICTURE: fanned cards in the dark banner, and a large mint field holding the winning card and its return.
    COLOUR and TYPE: black and white, one mint field (#b8f5d0); Space Grotesk 700 for figures, Inter for text.
    LAYOUT: controls column left, pipeline and ranking right; stacks title, result, controls under 900px. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2ef);--mute:light-dark(#5c5c58,#a3a39f);--line:light-dark(#e3e3df,#2a2a27);--soft:light-dark(#f4f4f1,#151514);--field:light-dark(#b8f5d0,#0f2219);--fink:light-dark(#0b0b0b,#b8f5d0);--bad:light-dark(#b3261e,#ff8a80)}
+:root{--page:light-dark(#f1f1ec,#0b0b0b);--card:light-dark(#fff,#161615)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
 h2{font-size:20px;margin:0 0 12px;line-height:1.2}
 .band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
@@ -36,12 +37,22 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
-header{border-bottom:1px solid var(--line)}
+header{background:light-dark(#0b0b0b,#0f2219);color:light-dark(#fff,#b8f5d0)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px}
+header .mute{color:light-dark(#c8c8c2,#93cfa9)}
+.hero{width:220px;height:132px;flex:none}
+@media(max-width:600px){.hero{display:none}header .wrap{grid-template-columns:minmax(0,1fr)}}
+.sh{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.si{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--field);color:var(--fink);flex:none}
+.si svg{width:22px;height:22px}
+.st h2{margin:0;font-size:20px}.st p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.35}
+.sh .st{flex:1;min-width:0}.sh .act{margin-left:auto;flex:none;white-space:nowrap}
+h3.sub{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin:4px 0 8px}
 header h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
 header p{margin:0;max-width:64ch}
 .grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}.side{display:contents}.side>.panel{margin-bottom:0}#wpanel{order:1}#ppanel{order:2}.main{order:3}#settings{order:4}}
-.panel{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;background:var(--bg)}
+.panel{border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .iss{margin:10px 0 4px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -65,8 +76,13 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
 .amt{position:relative}.amt span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}.amt input{padding-left:26px}
 </style>
 <header class="band"><div class="wrap">
-<h1>Which card should you use?</h1>
-<p class="mute">Choose your cards and the place you're paying. WhichCard covers Chase, Amex, Citi, Capital One and Discover.</p>
+<div><h1>Which card should you use?</h1>
+<p class="mute">Choose your cards and the place you're paying. WhichCard covers Chase, Amex, Citi, Capital One and Discover.</p></div>
+<svg class="hero" viewBox="0 0 220 132" aria-hidden="true">
+ <g transform="rotate(-14 70 80)"><rect x="18" y="38" width="120" height="76" rx="10" fill="#3a3a37"/></g>
+ <g transform="rotate(-4 100 74)"><rect x="46" y="30" width="120" height="76" rx="10" fill="#e9e9e4"/><rect x="60" y="48" width="18" height="13" rx="3" fill="#c9c9c2"/></g>
+ <g transform="rotate(8 140 70)"><rect x="84" y="20" width="120" height="76" rx="10" fill="#b8f5d0"/><rect x="98" y="38" width="20" height="15" rx="3" fill="#0b0b0b" opacity=".85"/><rect x="98" y="72" width="54" height="6" rx="3" fill="#0b0b0b" opacity=".55"/><circle cx="184" cy="76" r="9" fill="#0b0b0b" opacity=".7"/><circle cx="173" cy="76" r="9" fill="#0b0b0b" opacity=".4"/></g>
+</svg>
 </div></header>
 
 <div class="band"><div class="wrap grid">
@@ -118,7 +134,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
 .linkb2{border:0;background:none;padding:0;font-size:12.5px;text-decoration:underline;color:inherit;cursor:pointer}
 </style>
   <div class="wbody" id="wbody">
-  <div class="wh"><h2>Your wallet</h2><button class="btn" id="addBtn" aria-expanded="false" aria-controls="picker">+ Add card</button></div>
+  <div class="sh"><span class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5V6.8A1.8 1.8 0 0 1 5.8 5H17v2.5"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.2"/><path d="M15 13.5h3"/></svg></span><div class="st"><h2>Your wallet</h2><p>The cards you carry and their credits</p></div><button class="btn act" id="addBtn" aria-expanded="false" aria-controls="picker">+ Add card</button></div>
   <div id="picker" hidden>
    <label class="f" for="pq" style="margin-top:0">Find a card</label>
    <input id="pq" type="text" placeholder="Sapphire, Gold, Venture…" autocomplete="off">
@@ -132,7 +148,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
   </div>
  </div>
  <div class="panel" id="ppanel">
-  <h2>The purchase</h2>
+  <div class="sh"><span class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 11.5h-11z"/><path d="M9 10V6.8a3 3 0 0 1 6 0V10"/></svg></span><div class="st"><h2>The purchase</h2><p>Where you're paying and how much</p></div></div>
   <div class="tabs" role="tablist">
    <button role="tab" id="tabM" aria-selected="true">Merchant</button>
    <button role="tab" id="tabC" aria-selected="false">Category</button>
@@ -162,7 +178,8 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
  </details>
 </aside>
 
-<main class="main">
+<main class="main"><div class="panel" id="rpanel">
+ <div class="sh"><span class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><div class="st"><h2>Best card to use</h2><p>Your cards ranked by what they earn on this purchase</p></div></div>
 <style>
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .node{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
@@ -226,12 +243,12 @@ tr.out td{color:var(--mute)}tr.out .why{color:var(--bad)}
 footer{border-top:1px solid var(--line)}
 @media(max-width:600px){.stack td.rk{padding-inline-start:0}.stack td.rk::before{display:none}}
 </style>
- <h2>All your cards, ranked</h2>
+ <h3 class="sub">All your cards, ranked</h3>
  <table class="stack"><thead><tr><th>#</th><th>Card</th><th class="r">Earns</th><th class="r">Return</th><th class="r">Value</th></tr></thead><tbody id="rank"></tbody></table>
  <button class="btn ghost" id="moreBtn" hidden style="margin-top:10px">Show all</button>
  <p class="small mute" id="portalNote" hidden>For flights, hotels and car rentals, each card appears twice when the rate differs: once booked direct and once through its own issuer's travel site. Travel-site prices can differ from booking direct, and hotel stays booked through them usually don't earn hotel loyalty points or elite perks.</p>
  <p class="small mute">Value = multiplier × point value × amount. Spending caps are noted but not tracked against your year-to-date spend.</p>
-</main>
+</div></main>
 </div></div>
 
 <footer class="band"><div class="wrap small mute">
@@ -758,7 +775,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.credfilter){S.credFilter=b.dataset.credfilter;S.wtab='credits';renderWallet()}
  else if(b.dataset.benbtn){const[x,y]=b.dataset.benbtn.split('|');toggleBen(x,y)}
  else if(b.id==='moreBtn'){S.more=!S.more;render()}
- else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.plScroll=0;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus({preventScroll:true});else $('addBtn').focus({preventScroll:true})}
+ else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.plScroll=0;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus({preventScroll:true})}
  else if(b.dataset.add){const id=b.dataset.add,k=CARDS.find(x=>x.id===id);if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}if(k&&k.ben.some(bActive))S.setup=id;renderWallet();renderCtx();render();if(S.setup){const f=$('plist').querySelector('input');if(f)f.focus({preventScroll:true})}}
  else if(b.id==='resetBtn'){
   if(!S.resetArm){S.resetArm=true;b.textContent='Click again to clear everything';clearTimeout(S.resetT);S.resetT=setTimeout(()=>{S.resetArm=false;b.textContent='Clear my saved data'},5000);return}
