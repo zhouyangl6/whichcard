@@ -104,7 +104,8 @@ setTimeout(() => {
   ok(used[`plat.uber@${pk('month')}`] && used[`plat.resy@${pk('quarter')}`], 'ticked credits are saved as used for their current period');
   ok(Object.keys(used).filter(k => k.startsWith('plat.')).length === 2, 'unticked credits stay unused');
   ok(!d.getElementById('pq').hidden && d.querySelector('[data-add="gold"]'), 'picker returns to the card list after saving');
-  ok(d.querySelector('details[data-bencard="plat"]').open, "the new card's credits list is open in the wallet");
+  ok(!d.querySelector('details[data-bencard="plat"]').open, "the new card's credits list stays collapsed in the wallet");
+  ok(![...d.querySelectorAll('#wallet details.ben')].some(x => x.open), 'no credits lists are expanded after adding cards');
   d.querySelector('[data-add="gold"]').click(); d.querySelector('[data-setupdone="skip"]').click();
   ok(!Object.keys(JSON.parse(w.localStorage.getItem('cw-used'))).some(k => k.startsWith('gold.')), '"None used yet" marks nothing');
   const xc = d.querySelector('[data-rm="costco"]'); if (xc) xc.click();

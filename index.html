@@ -703,7 +703,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='resetBtn'){
   if(!S.resetArm){S.resetArm=true;b.textContent='Click again to clear everything';clearTimeout(S.resetT);S.resetT=setTimeout(()=>{S.resetArm=false;b.textContent='Clear my saved data'},5000);return}
   S.resetArm=false;clearTimeout(S.resetT);resetAll();b.textContent='Clear my saved data'}
- else if(b.dataset.setupdone!==undefined){const k=CARDS.find(x=>x.id===S.setup);if(k&&b.dataset.setupdone==='save'){const sel=$('plist').querySelector('select[data-anniv]');if(sel)setAnniv(k.id,sel.value);for(const el of $('plist').querySelectorAll('input[data-setup]')){const bn=k.ben.find(x=>x.id===el.dataset.setup);if(!bn)continue;const key=bKey(k,bn);if(el.checked)S.used[key]=true;else delete S.used[key]}save('used',S.used);S.openBen.add(k.id)}S.setup=null;renderWallet();render()}
+ else if(b.dataset.setupdone!==undefined){const k=CARDS.find(x=>x.id===S.setup);if(k&&b.dataset.setupdone==='save'){const sel=$('plist').querySelector('select[data-anniv]');if(sel)setAnniv(k.id,sel.value);for(const el of $('plist').querySelectorAll('input[data-setup]')){const bn=k.ben.find(x=>x.id===el.dataset.setup);if(!bn)continue;const key=bKey(k,bn);if(el.checked)S.used[key]=true;else delete S.used[key]}save('used',S.used)}S.setup=null;renderWallet();render()}
  else if(b.dataset.rm){S.wallet=S.wallet.filter(x=>x!==b.dataset.rm);save('wallet',S.wallet);renderWallet();renderCtx();render()}
  else if(b.dataset.act){const k=b.dataset.act+':'+QK;if(b.dataset.v)S.act[k]=b.dataset.v;else delete S.act[k];save('act2',S.act);renderWallet();render()}
  else if(b.dataset.m){pickMerchant(b.dataset.m)}
