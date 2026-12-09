@@ -597,13 +597,15 @@ function renderSetup(){
  return true;
 }
 function renderPicker(){
- if(S.setup&&renderSetup()){$('pq').parentElement.querySelector('label[for=pq]').hidden=true;$('pq').hidden=true;$('pdone').hidden=true;return}
+ if(S.setup&&renderSetup()){$('plist').scrollTop=0;$('pq').parentElement.querySelector('label[for=pq]').hidden=true;$('pq').hidden=true;$('pdone').hidden=true;return}
  $('pq').parentElement.querySelector('label[for=pq]').hidden=false;$('pq').hidden=false;$('pdone').hidden=false;
  const t=S.pq.trim().toLowerCase();
- $('plist').innerHTML=Object.entries(ISS).map(([ik,v])=>{
+ const pl=$('plist'),keep=S.plScroll||0;
+ pl.innerHTML=Object.entries(ISS).map(([ik,v])=>{
   const ks=CARDS.filter(k=>k.iss===ik&&(!t||cname(k).toLowerCase().includes(t)));
   return ks.length?`<div class="iss"><i class="dot" style="background:${v.c}"></i>${v.n}</div>`+ks.map(k=>{const h=S.wallet.includes(k.id);return`<div class="pi"><div class="nm">${k.n}${k.rot?'<span class="tag">Rotating 5%</span>':''}<small>${k.net} · ${k.fee?'$'+k.fee+'/yr':'$0'}</small></div><button data-add="${k.id}" ${h?'disabled':''}>${h?'Added':'Add'}</button></div>`}).join(''):'';
  }).join('')||'<p class="small mute">No card matches.</p>';
+ pl.scrollTop=keep;
 }
 function renderSearch(){
  const t=S.search.trim().toLowerCase(),box=$('res'),open=S.open&&!!t;
@@ -696,8 +698,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.benbtn){const[x,y]=b.dataset.benbtn.split('|');toggleBen(x,y)}
  else if(b.id==='moreBtn'){S.more=!S.more;render()}
- else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus();else $('addBtn').focus()}
- else if(b.dataset.add){const id=b.dataset.add,k=CARDS.find(x=>x.id===id);if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}if(k&&k.ben.some(bActive))S.setup=id;renderWallet();renderCtx();render();if(S.setup){const f=$('plist').querySelector('input');if(f)f.focus()}}
+ else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.plScroll=0;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus({preventScroll:true});else $('addBtn').focus({preventScroll:true})}
+ else if(b.dataset.add){const id=b.dataset.add,k=CARDS.find(x=>x.id===id);if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}if(k&&k.ben.some(bActive))S.setup=id;renderWallet();renderCtx();render();if(S.setup){const f=$('plist').querySelector('input');if(f)f.focus({preventScroll:true})}}
  else if(b.id==='resetBtn'){
   if(!S.resetArm){S.resetArm=true;b.textContent='Click again to clear everything';clearTimeout(S.resetT);S.resetT=setTimeout(()=>{S.resetArm=false;b.textContent='Clear my saved data'},5000);return}
   S.resetArm=false;clearTimeout(S.resetT);resetAll();b.textContent='Clear my saved data'}
@@ -719,7 +721,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id==='q'){S.search=t.value;S.open=true;S.hi=0;renderSearch()}
- if(t.id==='pq'){S.pq=t.value;renderPicker()}
+ if(t.id==='pq'){S.pq=t.value;S.plScroll=0;renderPicker()}
  if(t.id==='amt'){S.amt=Math.max(0,+t.value||0);render()}
  if(t.dataset.val){S.vals[t.dataset.val]=Math.max(0,+t.value||0);save('vals',S.vals);render()}
 });
@@ -729,6 +731,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'){if(S.open&&S.hits[S.hi]){e.preventDefault();pickMerchant(S.hits[S.hi].id)}}
  else if(e.key==='Escape'){S.open=false;$('q').value=M.find(m=>m.id===S.mid).n;renderSearch()}
 });
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='plist'&&!S.setup)S.plScroll=e.target.scrollTop},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.bencard){if(d.open)S.openBen.add(d.dataset.bencard);else S.openBen.delete(d.dataset.bencard)}},true);
 document.addEventListener('focusin',e=>{if(e.target.id==='q')e.target.select()});
 document.addEventListener('pointerdown',e=>{if(S.open&&!e.target.closest('.combo')){S.open=false;$('q').value=M.find(m=>m.id===S.mid).n;renderSearch()}});
