@@ -124,9 +124,13 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
   <div class="amt"><span>$</span><input id="amt" type="number" min="0" step="1" value="100" inputmode="decimal"></div>
  </div>
  <details class="panel" id="settings">
-  <summary style="cursor:pointer;font-weight:600;min-height:28px">Point values</summary>
+  <summary style="cursor:pointer;font-weight:600;min-height:28px">Point values &amp; saved data</summary>
   <p class="small mute">Cents each point is worth to you. Use about 1.0 for cash-out, 1.5–2.0 if you transfer to airlines and hotels.</p>
   <div id="vals"></div>
+  <h3 style="font-size:15px;margin:18px 0 4px">Your saved data</h3>
+  <p class="small mute" style="margin:0 0 8px">Removes your cards, credit marks, activation answers and settings from this browser and from your Claude account (if you're signed in).</p>
+  <button class="btn ghost" id="resetBtn" style="border-color:var(--bad);color:var(--bad)">Clear my saved data</button>
+  <p class="small mute" id="resetMsg" style="margin:6px 0 0" aria-live="polite"></p>
  </details>
 </aside>
 
@@ -694,6 +698,9 @@ document.addEventListener('click',e=>{
  else if(b.id==='moreBtn'){S.more=!S.more;render()}
  else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus();else $('addBtn').focus()}
  else if(b.dataset.add){const id=b.dataset.add,k=CARDS.find(x=>x.id===id);if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}if(k&&k.ben.some(bActive))S.setup=id;renderWallet();renderCtx();render();if(S.setup){const f=$('plist').querySelector('input');if(f)f.focus()}}
+ else if(b.id==='resetBtn'){
+  if(!S.resetArm){S.resetArm=true;b.textContent='Click again to clear everything';clearTimeout(S.resetT);S.resetT=setTimeout(()=>{S.resetArm=false;b.textContent='Clear my saved data'},5000);return}
+  S.resetArm=false;clearTimeout(S.resetT);resetAll();b.textContent='Clear my saved data'}
  else if(b.dataset.setupdone!==undefined){const k=CARDS.find(x=>x.id===S.setup);if(k&&b.dataset.setupdone==='save'){const sel=$('plist').querySelector('select[data-anniv]');if(sel)setAnniv(k.id,sel.value);for(const el of $('plist').querySelectorAll('input[data-setup]')){const bn=k.ben.find(x=>x.id===el.dataset.setup);if(!bn)continue;const key=bKey(k,bn);if(el.checked)S.used[key]=true;else delete S.used[key]}save('used',S.used);S.openBen.add(k.id)}S.setup=null;renderWallet();render()}
  else if(b.dataset.rm){S.wallet=S.wallet.filter(x=>x!==b.dataset.rm);save('wallet',S.wallet);renderWallet();renderCtx();render()}
  else if(b.dataset.act){const k=b.dataset.act+':'+QK;if(b.dataset.v)S.act[k]=b.dataset.v;else delete S.act[k];save('act2',S.act);renderWallet();render()}
@@ -735,6 +742,13 @@ function boot(d){
  $('q').value=M.find(m=>m.id===S.mid).n;
  all();
  connectCloud();
+}
+function resetAll(){
+ try{for(const k of Object.keys(localStorage))if(k.startsWith('cw-'))localStorage.removeItem(k)}catch(e){}
+ S.wallet=[];S.vals={ur:1.7,mr:1.7,ty:1.6,c1:1.7};S.act={};S.man={};S.portal=true;S.used={};S.anniv={};S.setup=null;S.openBen=new Set();
+ if(cloud){clearTimeout(cloudTimer);const v=prefsDoc();cloudBusy=cloudBusy.then(()=>cloud.set(v)).then(()=>setSync('Your cards and settings are saved to your Claude account.')).catch(()=>setSync('Couldn’t clear your Claude account copy. Try again.'))}
+ renderWallet();renderCtx();renderSettings();render();
+ $('resetMsg').textContent='Cleared. Your wallet is empty and settings are back to the defaults.';
 }
 function setSync(t){const el=$('sync');if(el)el.textContent=t}
 function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,used:{...S.used},anniv:{...S.anniv},updatedAt:Date.now()}}
