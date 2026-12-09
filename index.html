@@ -512,7 +512,7 @@ const SYNC=['wallet','vals','act2','man','portal','used'];
 let cloud=null,cloudTimer=null,cloudBusy=Promise.resolve();
 const hadLocal=(()=>{try{return localStorage.getItem('cw-wallet')!==null}catch(e){return false}})();
 const save=(k,v)=>{try{localStorage.setItem('cw-'+k,JSON.stringify(v))}catch(e){};if(SYNC.includes(k))scheduleCloud()};
-const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
+const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),setup:null,openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+n.toFixed(2);
 const xs=x=>(Number.isInteger(x)?x:x.toFixed(1))+'x';
@@ -576,7 +576,15 @@ function renderWallet(){
  const pend=held.filter(k=>k.rot&&ast(k.id)!=='yes');
  $('remind').innerHTML=pend.length?pend.map(k=>ast(k.id)==='no'?`<b>${cname(k)}:</b> ${qlab} categories not activated, so the 5% isn't counted.`:`<b>${cname(k)}:</b> have you activated the ${qlab} 5% categories? Confirm in your wallet.`).join('<br>'):'';
 }
+function renderSetup(){
+ const k=CARDS.find(x=>x.id===S.setup);if(!k){S.setup=null;return false}
+ const bs=k.ben.filter(bActive);
+ $('plist').innerHTML=`<div class="setup"><p style="margin:4px 0 2px;font-weight:600">${esc(cname(k))} added. Have you already used any of its credits?</p><p class="small mute" style="margin:0 0 8px">Tick the ones you've used for the current period. You can change these later in your wallet.</p><div class="ben" style="border:0;padding:0"><ul>${bs.map(b=>`<li><label><input type="checkbox" data-setup="${b.id}" ${bUsed(k,b)?'checked':''}><span><b>${money(bAmt(b))}</b> ${esc(b.name)} <span class="mute">· ${plabel(b.period)}</span><small>${esc(b.scope||b.note||'')}</small></span></label></li>`).join('')}</ul></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-setupdone="save">Save</button><button class="btn ghost" data-setupdone="skip">None used yet</button></div></div>`;
+ return true;
+}
 function renderPicker(){
+ if(S.setup&&renderSetup()){$('pq').parentElement.querySelector('label[for=pq]').hidden=true;$('pq').hidden=true;$('pdone').hidden=true;return}
+ $('pq').parentElement.querySelector('label[for=pq]').hidden=false;$('pq').hidden=false;$('pdone').hidden=false;
  const t=S.pq.trim().toLowerCase();
  $('plist').innerHTML=Object.entries(ISS).map(([ik,v])=>{
   const ks=CARDS.filter(k=>k.iss===ik&&(!t||cname(k).toLowerCase().includes(t)));
@@ -674,8 +682,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.benbtn){const[x,y]=b.dataset.benbtn.split('|');toggleBen(x,y)}
  else if(b.id==='moreBtn'){S.more=!S.more;render()}
- else if(b.id==='addBtn'||b.id==='pdone'){S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus();else $('addBtn').focus()}
- else if(b.dataset.add){const id=b.dataset.add;if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}renderWallet();renderCtx();render()}
+ else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus();else $('addBtn').focus()}
+ else if(b.dataset.add){const id=b.dataset.add,k=CARDS.find(x=>x.id===id);if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}if(k&&k.ben.some(bActive))S.setup=id;renderWallet();renderCtx();render();if(S.setup){const f=$('plist').querySelector('input');if(f)f.focus()}}
+ else if(b.dataset.setupdone!==undefined){const k=CARDS.find(x=>x.id===S.setup);if(k&&b.dataset.setupdone==='save'){for(const el of $('plist').querySelectorAll('input[data-setup]')){const bn=k.ben.find(x=>x.id===el.dataset.setup);if(!bn)continue;const key=bKey(k,bn);if(el.checked)S.used[key]=true;else delete S.used[key]}save('used',S.used);S.openBen.add(k.id)}S.setup=null;renderWallet();render()}
  else if(b.dataset.rm){S.wallet=S.wallet.filter(x=>x!==b.dataset.rm);save('wallet',S.wallet);renderWallet();renderCtx();render()}
  else if(b.dataset.act){const k=b.dataset.act+':'+QK;if(b.dataset.v)S.act[k]=b.dataset.v;else delete S.act[k];save('act2',S.act);renderWallet();render()}
  else if(b.dataset.m){pickMerchant(b.dataset.m)}

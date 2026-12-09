@@ -71,6 +71,28 @@ setTimeout(() => {
     for (const m of (b.match.merchants || [])) ok(mids.has(m), `${c.id}.${b.id}: merchant "${m}" exists in the search list`);
     for (const cat of (b.match.cats || [])) ok(data.categories.includes(cat), `${c.id}.${b.id}: category "${cat}"`);
   }
+  // 6) Adding a card with credits asks which are already used
+  for (const id of ['plat', 'gold']) { const x = d.querySelector(`[data-rm="${id}"]`); if (x) x.click(); }
+  const addBtn = d.getElementById('addBtn'); if (d.getElementById('picker').hidden) addBtn.click();
+  d.querySelector('[data-add="plat"]').click();
+  const boxes = [...d.querySelectorAll('#plist input[data-setup]')];
+  const nPlat = data.cards.find(c => c.id === 'plat').benefits.filter(b => !b.until || new Date(b.until + 'T23:59:59') >= now).length;
+  ok(boxes.length === nPlat, `adding Platinum lists its ${nPlat} credits (got ${boxes.length})`);
+  ok(d.getElementById('pq').hidden, 'card search is hidden during the credits step');
+  d.querySelector('#plist input[data-setup="uber"]').checked = true;
+  d.querySelector('#plist input[data-setup="resy"]').checked = true;
+  d.querySelector('[data-setupdone="save"]').click();
+  const used = JSON.parse(w.localStorage.getItem('cw-used'));
+  const pk = p => p === 'month' ? `${now.getFullYear()}-${now.getMonth() + 1}` : `${now.getFullYear()}Q${Math.floor(now.getMonth() / 3) + 1}`;
+  ok(used[`plat.uber@${pk('month')}`] && used[`plat.resy@${pk('quarter')}`], 'ticked credits are saved as used for their current period');
+  ok(Object.keys(used).filter(k => k.startsWith('plat.')).length === 2, 'unticked credits stay unused');
+  ok(!d.getElementById('pq').hidden && d.querySelector('[data-add="gold"]'), 'picker returns to the card list after saving');
+  ok(d.querySelector('details[data-bencard="plat"]').open, "the new card's credits list is open in the wallet");
+  d.querySelector('[data-add="gold"]').click(); d.querySelector('[data-setupdone="skip"]').click();
+  ok(!Object.keys(JSON.parse(w.localStorage.getItem('cw-used'))).some(k => k.startsWith('gold.')), '"None used yet" marks nothing');
+  const xc = d.querySelector('[data-rm="costco"]'); if (xc) xc.click();
+  d.querySelector('[data-add="costco"]').click();
+  ok(!d.querySelector('#plist input[data-setup]'), 'a card without credits skips the step');
   console.log(`${checks} benefit checks`); console.log(fails ? `${fails} FAILURES` : 'ALL PASS');
   process.exit(fails ? 1 : 0);
 }, 300);
