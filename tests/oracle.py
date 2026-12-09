@@ -40,9 +40,21 @@ BRAND = {'costco':'costco','costcogas':'costco','amazon':'amazon','amazonfresh':
 VISA_ONLY = {'costco','costcogas'}
 BOOKABLE = {'airline','hotel','car'}
 TRAVEL = {'airline','hotel','car','travel','transit'}
-# Q4 2026 rotating categories (today is Dec 8, 2026)
-FF_Q4 = {'grocery','dining'}
-DISC_Q4 = {'entertainment','dining','utilities'}
+# Rotating 5% categories by quarter, from the issuers' announcements (kept separately from cards.json).
+import datetime, os
+ORACLE_CAL = {
+    '2026Q4': ({'grocery','dining'}, {'entertainment','dining','utilities'}),
+    '2027Q1': ({'grocery','streaming'}, {'dept'}),
+}
+_today = datetime.date.today()
+QKEY = f"{_today.year}Q{(_today.month - 1) // 3 + 1}"
+if QKEY in ORACLE_CAL:
+    FF_Q4, DISC_Q4 = ORACLE_CAL[QKEY]
+else:  # quarter not in the answer key yet: fall back to cards.json and say so
+    _cj = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'cards.json')))
+    _q = lambda c: set(_cj['calendars'][c]['quarters'].get(QKEY, {}).get('cats', []))
+    FF_Q4, DISC_Q4 = _q('chase-freedom'), _q('discover-it')
+    print(f"note: {QKEY} rotating categories not in tests/oracle.py ORACLE_CAL; using cards.json for them")
 
 def rate(card, cat, brand, portal, online=False, night=False, ff=FF_Q4, disc=DISC_Q4):
     """portal: True = booked on the card's own issuer travel site (only for bookable cats)."""
