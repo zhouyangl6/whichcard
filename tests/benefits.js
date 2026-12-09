@@ -55,14 +55,28 @@ setTimeout(() => {
   d.querySelector('[data-benbtn="gold|uber"]').click();
   const key = `gold.uber@${now.getFullYear()}-${now.getMonth() + 1}`;
   ok(JSON.parse(w.localStorage.getItem('cw-used'))[key] === true, `marking Gold Uber Cash used saves ${key}`);
-  ok(d.querySelector('[data-ben="gold|uber"]').checked, 'wallet checkbox reflects used');
+  d.getElementById('tabCred').click();
+  ok(d.querySelector('#credits [data-ben="gold|uber"]').checked, 'Credits tab checkbox reflects used');
   ok(/Used/.test(d.querySelector('[data-benbtn="gold|uber"]').closest('li').textContent), 'panel shows Used');
   d.querySelector('[data-ben="gold|uber"]').click();
   ok(!(key in JSON.parse(w.localStorage.getItem('cw-used'))), 'unticking in the wallet clears it');
   // 4) Wallet summary counts
-  const sum = d.querySelector('details[data-bencard="plat"] summary').textContent;
+  d.getElementById('tabCards').click();
+  const sum = d.querySelector('#wallet [data-credfilter="plat"]').textContent;
   const n = data.cards.find(c => c.id === 'plat').benefits.length;
-  ok(new RegExp(`${n} of ${n} unused`).test(sum), `Platinum summary says all ${n} unused: "${sum}"`);
+  ok(sum === `${n} unused`, `Platinum badge says ${n} unused: "${sum}"`);
+  const tot = Number(d.getElementById('credCnt').textContent);
+  ok(tot > 0 && /unused/.test(d.getElementById('wsum').textContent), 'Credits tab count and narrow-screen summary show unused credits');
+  // 4b) Credits tab: groups and filter
+  d.querySelector('#wallet [data-credfilter="plat"]').click();
+  ok(!d.getElementById('credits').hidden && d.querySelector('.cfil [data-credfilter="plat"][aria-pressed="true"]'), 'card badge opens the Credits tab filtered to that card');
+  ok([...d.querySelectorAll('#credits [data-ben]')].every(x => x.dataset.ben.startsWith('plat|')), 'filtered list only shows that card');
+  const groups = [...d.querySelectorAll('#credits .cgrp')].map(x => x.textContent);
+  ok(groups.length >= 1 && groups.every(g => /^(Resets [A-Z][a-z]{2} \d+ · (last day|\d+ days left)\$[\d.,]+ unused|Card year · anniversary not set)/.test(g)), `groups are headed by reset date: ${JSON.stringify(groups.slice(0,3))}`);
+  const days = [...d.querySelectorAll('#credits .cgrp')].map(g => +((g.textContent.match(/(\d+) days left/) || [])[1] || 0)).filter(Boolean);
+  ok(days.every((v, i) => i === 0 || v >= days[i - 1]), 'groups are ordered soonest first');
+  d.querySelector('.cfil [data-credfilter="all"]').click();
+  ok(d.querySelectorAll('#credits [data-ben]').length > n, 'All cards shows every card\'s credits');
   // 5) Every credit is well-formed
   const mids = new Set(eval(html.slice(html.indexOf('const M=[') + 8, html.indexOf('].map(([id,n,mcc,md,cat,o])') + 1)).map(m => m[0]));
   for (const c of data.cards) for (const b of (c.benefits || [])) {
@@ -75,19 +89,22 @@ setTimeout(() => {
   pick('lyft');
   d.querySelector('[data-benbtn="csr|travel"]').click();
   ok(JSON.parse(w.localStorage.getItem('cw-used'))['csr.travel@cardyear'], 'anniversary credit without a month is stored as card-year (manual)');
-  const det = d.querySelector('details[data-bencard="csr"]'); det.open = true;
-  const sel = d.querySelector('select[data-anniv="csr"]');
+  d.querySelector('.cfil [data-credfilter="csr"]').click();
+  const sel = d.querySelector('#credits select[data-anniv="csr"]');
   ok(!!sel, 'CSR credits list offers an anniversary-month picker');
+  d.querySelector('.cfil [data-credfilter="plat"]').click();
   ok(!d.querySelector('select[data-anniv="plat"]'), 'Platinum (calendar-year credits only) has no anniversary picker');
-  sel.value = '3'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  d.querySelector('.cfil [data-credfilter="csr"]').click();
+  const sel2 = d.querySelector('#credits select[data-anniv="csr"]'); sel2.value = '3'; sel2.dispatchEvent(new w.Event('change', {bubbles: true}));
   const cy = now.getMonth() + 1 >= 3 ? now.getFullYear() : now.getFullYear() - 1;
   const u2 = JSON.parse(w.localStorage.getItem('cw-used'));
   ok(u2[`csr.travel@cy${cy}`] && !u2['csr.travel@cardyear'], `setting March moves the mark to card year cy${cy}`);
   ok(JSON.parse(w.localStorage.getItem('cw-anniv')).csr === 3, 'anniversary month is saved');
   const li = d.querySelector('[data-ben="csr|travel"]').closest('li').textContent;
-  ok(li.includes(`Card year since Mar ${cy}`) && li.includes('Resets Mar 1'), `label and reset date follow the anniversary: "${li.replace(/\s+/g,' ').trim()}"`);
+  ok(li.includes(`Card year since Mar ${cy}`) && /resets Mar 1/i.test(li), `label and reset date follow the anniversary: "${li.replace(/\s+/g,' ').trim()}"`);
   const yearLi = d.querySelector('[data-ben="csr|edit"]').closest('li').textContent;
-  ok(yearLi.includes(`${now.getFullYear()} calendar year`) && yearLi.includes('Resets Jan 1'), 'calendar-year credits still reset Jan 1');
+  const yearHead = d.querySelector('[data-ben="csr|edit"]').closest('ul').previousElementSibling.textContent;
+  ok(yearLi.includes(`${now.getFullYear()} calendar year`) && /Resets Jan 1/.test(yearHead), `calendar-year credits sit under the Jan 1 reset group: "${yearHead}"`);
   // 6) Adding a card with credits asks which are already used
   for (const id of ['plat', 'gold']) { const x = d.querySelector(`[data-rm="${id}"]`); if (x) x.click(); }
   const addBtn = d.getElementById('addBtn'); if (d.getElementById('picker').hidden) addBtn.click();
@@ -104,8 +121,7 @@ setTimeout(() => {
   ok(used[`plat.uber@${pk('month')}`] && used[`plat.resy@${pk('quarter')}`], 'ticked credits are saved as used for their current period');
   ok(Object.keys(used).filter(k => k.startsWith('plat.')).length === 2, 'unticked credits stay unused');
   ok(!d.getElementById('pq').hidden && d.querySelector('[data-add="gold"]'), 'picker returns to the card list after saving');
-  ok(!d.querySelector('details[data-bencard="plat"]').open, "the new card's credits list stays collapsed in the wallet");
-  ok(![...d.querySelectorAll('#wallet details.ben')].some(x => x.open), 'no credits lists are expanded after adding cards');
+  ok(!d.querySelector('#wallet .clist, #wallet details.ben'), 'card rows stay one line (no credits lists in the Cards tab)');
   d.querySelector('[data-add="gold"]').click(); d.querySelector('[data-setupdone="skip"]').click();
   ok(!Object.keys(JSON.parse(w.localStorage.getItem('cw-used'))).some(k => k.startsWith('gold.')), '"None used yet" marks nothing');
   const xc = d.querySelector('[data-rm="costco"]'); if (xc) xc.click();
