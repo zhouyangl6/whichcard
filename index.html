@@ -40,7 +40,7 @@ header{border-bottom:1px solid var(--line)}
 header h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
 header p{margin:0;max-width:64ch}
 .grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{order:2}.main{order:1}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}.side{display:contents}.side>.panel{margin-bottom:0}#wpanel{order:1}#ppanel{order:2}.main{order:3}#settings{order:4}}
 .panel{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;background:var(--bg)}
 .iss{margin:10px 0 4px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
@@ -135,7 +135,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
   <p class="small mute" id="sync" style="margin:10px 0 0" aria-live="polite"></p>
   </div>
  </div>
- <div class="panel">
+ <div class="panel" id="ppanel">
   <h2>The purchase</h2>
   <div class="tabs" role="tablist">
    <button role="tab" id="tabM" aria-selected="true">Merchant</button>
@@ -634,9 +634,10 @@ function renderWallet(){
  const cc=$('credCnt');cc.hidden=!unTot;cc.textContent=unTot;
  if(S.wtab==='credits')renderCredits(held);
  // narrow-screen summary
- const ws=$('wsum');ws.innerHTML=held.length?`<span><b>${held.length}</b> card${held.length>1?'s':''}${anyCred?` · <b>${unTot}</b> credit${unTot===1?'':'s'} unused`:''}</span><span class="small">${S.wOpen?'Hide':'Edit'}</span>`:'<span>Your wallet is empty</span><span class="small">Add cards</span>';
- ws.setAttribute('aria-expanded',S.wOpen||!held.length);
- $('wpanel').classList.toggle('collapsed',!S.wOpen&&held.length>0);
+ const shut=held.length>0&&!S.wOpen&&!S.pick&&!S.setup;
+ const ws=$('wsum');ws.innerHTML=held.length?`<span><b>${held.length}</b> card${held.length>1?'s':''}${anyCred?` · <b>${unTot}</b> credit${unTot===1?'':'s'} unused`:''}</span><span class="small">${shut?'Edit':'Hide'}</span>`:'<span>Your wallet is empty</span><span class="small">Add cards</span>';
+ ws.setAttribute('aria-expanded',!shut);
+ $('wpanel').classList.toggle('collapsed',shut);
  const pend=held.filter(k=>k.rot&&ast(k.id)!=='yes');
  $('remind').innerHTML=pend.length?pend.map(k=>ast(k.id)==='no'?`<b>${cname(k)}:</b> ${qlab} categories not activated, so the 5% isn't counted.`:`<b>${cname(k)}:</b> have you activated the ${qlab} 5% categories? Confirm in your wallet.`).join('<br>'):'';
 }
