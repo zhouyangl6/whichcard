@@ -71,6 +71,23 @@ setTimeout(() => {
     for (const m of (b.match.merchants || [])) ok(mids.has(m), `${c.id}.${b.id}: merchant "${m}" exists in the search list`);
     for (const cat of (b.match.cats || [])) ok(data.categories.includes(cat), `${c.id}.${b.id}: category "${cat}"`);
   }
+  // 7) Card-anniversary credits: manual until a month is set, then keyed to the card year
+  pick('lyft');
+  d.querySelector('[data-benbtn="csr|travel"]').click();
+  ok(JSON.parse(w.localStorage.getItem('cw-used'))['csr.travel@cardyear'], 'anniversary credit without a month is stored as card-year (manual)');
+  const det = d.querySelector('details[data-bencard="csr"]'); det.open = true;
+  const sel = d.querySelector('select[data-anniv="csr"]');
+  ok(!!sel, 'CSR credits list offers an anniversary-month picker');
+  ok(!d.querySelector('select[data-anniv="plat"]'), 'Platinum (calendar-year credits only) has no anniversary picker');
+  sel.value = '3'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  const cy = now.getMonth() + 1 >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  const u2 = JSON.parse(w.localStorage.getItem('cw-used'));
+  ok(u2[`csr.travel@cy${cy}`] && !u2['csr.travel@cardyear'], `setting March moves the mark to card year cy${cy}`);
+  ok(JSON.parse(w.localStorage.getItem('cw-anniv')).csr === 3, 'anniversary month is saved');
+  const li = d.querySelector('[data-ben="csr|travel"]').closest('li').textContent;
+  ok(li.includes(`Card year since Mar ${cy}`) && li.includes('Resets Mar 1'), `label and reset date follow the anniversary: "${li.replace(/\s+/g,' ').trim()}"`);
+  const yearLi = d.querySelector('[data-ben="csr|edit"]').closest('li').textContent;
+  ok(yearLi.includes(`${now.getFullYear()} calendar year`) && yearLi.includes('Resets Jan 1'), 'calendar-year credits still reset Jan 1');
   // 6) Adding a card with credits asks which are already used
   for (const id of ['plat', 'gold']) { const x = d.querySelector(`[data-rm="${id}"]`); if (x) x.click(); }
   const addBtn = d.getElementById('addBtn'); if (d.getElementById('picker').hidden) addBtn.click();

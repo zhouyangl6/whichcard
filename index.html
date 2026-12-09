@@ -508,11 +508,11 @@ function earn(k,c,rot){
  return[x,why];
 }
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('cw-'+k));return v??d}catch(e){return d}};
-const SYNC=['wallet','vals','act2','man','portal','used'];
+const SYNC=['wallet','vals','act2','man','portal','used','anniv'];
 let cloud=null,cloudTimer=null,cloudBusy=Promise.resolve();
 const hadLocal=(()=>{try{return localStorage.getItem('cw-wallet')!==null}catch(e){return false}})();
 const save=(k,v)=>{try{localStorage.setItem('cw-'+k,JSON.stringify(v))}catch(e){};if(SYNC.includes(k))scheduleCloud()};
-const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),setup:null,openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
+const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),anniv:load('anniv',{}),setup:null,openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'costco',cat:'wholesale',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+n.toFixed(2);
 const xs=x=>(Number.isInteger(x)?x:x.toFixed(1))+'x';
@@ -533,22 +533,32 @@ function remBox(k){
  return`<div class="rem ask"><p>${what}${by}</p><p>The 5% only applies after you activate it each quarter. Have you activated ${qlab}?</p><div class="acts"><button data-act="${id}" data-v="yes">Yes, activated</button><button data-act="${id}" data-v="no">Not yet</button></div></div>`;
 }
 const NOW=new Date(),MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-function pkey(per){const y=NOW.getFullYear(),m=NOW.getMonth();return per==='month'?`${y}-${m+1}`:per==='quarter'?`${y}Q${Math.floor(m/3)+1}`:per==='half'?`${y}H${m<6?1:2}`:per==='year'?`${y}`:'cardyear'}
-function plabel(per){const y=NOW.getFullYear(),m=NOW.getMonth();return per==='month'?MON[m]:per==='quarter'?`Q${Math.floor(m/3)+1} ${y}`:per==='half'?(m<6?`Jan–Jun ${y}`:`Jul–Dec ${y}`):per==='year'?String(y):'This card year'}
-function resetTxt(per){if(per==='anniversary')return'Resets on your card anniversary, so untick it then.';const y=NOW.getFullYear(),m=NOW.getMonth();
+function annivStart(k){const am=S.anniv[k.id];if(!am)return null;const y=NOW.getFullYear(),m=NOW.getMonth()+1;return new Date(m>=am?y:y-1,am-1,1)}
+function pkey(per,k){const y=NOW.getFullYear(),m=NOW.getMonth();if(per==='anniversary'){const st=k&&annivStart(k);return st?`cy${st.getFullYear()}`:'cardyear'}
+ return per==='month'?`${y}-${m+1}`:per==='quarter'?`${y}Q${Math.floor(m/3)+1}`:per==='half'?`${y}H${m<6?1:2}`:`${y}`}
+function plabel(per,k){const y=NOW.getFullYear(),m=NOW.getMonth();if(per==='anniversary'){const st=k&&annivStart(k);return st?`Card year since ${MON[st.getMonth()].slice(0,3)} ${st.getFullYear()}`:'Card year'}
+ return per==='month'?MON[m]:per==='quarter'?`Q${Math.floor(m/3)+1} ${y}`:per==='half'?(m<6?`Jan–Jun ${y}`:`Jul–Dec ${y}`):`${y} calendar year`}
+const fmtD=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function resetTxt(per,k){const y=NOW.getFullYear(),m=NOW.getMonth();
+ if(per==='anniversary'){const st=k&&annivStart(k);return st?'Resets '+fmtD(new Date(st.getFullYear()+1,st.getMonth(),1))+', your card anniversary.':'Resets on your card anniversary. Set the month below so it resets on its own.'}
  const n=per==='month'?new Date(y,m+1,1):per==='quarter'?new Date(y,(Math.floor(m/3)+1)*3,1):per==='half'?new Date(y,m<6?6:12,1):new Date(y+1,0,1);
- return'Resets '+n.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'.'}
+ return'Resets '+fmtD(n)+'.'}
+const hasAnniv=k=>k.ben.some(b=>bActive(b)&&b.period==='anniversary');
+function annivSelect(k){return`<label class="f" for="an-${k.id}" style="margin:6px 0 4px">Card anniversary month (the month you opened it)</label><select id="an-${k.id}" data-anniv="${k.id}"><option value="">Not set</option>${MON.map((mn,i)=>`<option value="${i+1}" ${S.anniv[k.id]===i+1?'selected':''}>${mn}</option>`).join('')}</select>`}
+function setAnniv(cid,v){const k=CARDS.find(x=>x.id===cid);if(!k)return;const n=+v;
+ if(n>=1&&n<=12){S.anniv[cid]=n;for(const b of k.ben)if(b.period==='anniversary'){const old=`${cid}.${b.id}@cardyear`;if(S.used[old]){delete S.used[old];S.used[bKey(k,b)]=true}}}else delete S.anniv[cid];
+ save('anniv',S.anniv);save('used',S.used)}
 const money=n=>'$'+(Number.isInteger(n)?n:(+n).toFixed(2));
 const bAmt=b=>b.decAmount&&NOW.getMonth()===11?b.decAmount:b.amount;
 const bActive=b=>!b.until||new Date(b.until+'T23:59:59')>=NOW;
-const bKey=(k,b)=>`${k.id}.${b.id}@${pkey(b.period)}`;
+const bKey=(k,b)=>`${k.id}.${b.id}@${pkey(b.period,k)}`;
 const bUsed=(k,b)=>!!S.used[bKey(k,b)];
 function toggleBen(cid,bid){const k=CARDS.find(x=>x.id===cid),b=k&&k.ben.find(x=>x.id===bid);if(!b)return;const key=bKey(k,b);if(S.used[key])delete S.used[key];else S.used[key]=true;save('used',S.used);renderWallet();render()}
 function benBox(k){
  const bs=k.ben.filter(bActive);if(!bs.length)return'';
  const un=bs.filter(b=>!bUsed(k,b)).length;
  return`<details class="ben" data-bencard="${k.id}" ${S.openBen.has(k.id)?'open':''}><summary>Credits · ${un} of ${bs.length} unused this period</summary><ul>${bs.map(b=>{const u=bUsed(k,b);
-  return`<li class="${u?'used':''}"><label><input type="checkbox" data-ben="${k.id}|${b.id}" ${u?'checked':''} aria-label="Mark ${esc(b.name)} used"><span><span class="bn"><b>${money(bAmt(b))}</b> ${esc(b.name)}</span> <span class="mute">· ${plabel(b.period)}</span><small>${esc(b.scope||b.note||'')}${b.enroll?' Enrollment required.':''}${b.until?' Through '+esc(b.until)+'.':''} ${resetTxt(b.period)}</small></span></label></li>`}).join('')}</ul></details>`;
+  return`<li class="${u?'used':''}"><label><input type="checkbox" data-ben="${k.id}|${b.id}" ${u?'checked':''} aria-label="Mark ${esc(b.name)} used"><span><span class="bn"><b>${money(bAmt(b))}</b> ${esc(b.name)}</span> <span class="mute">· ${plabel(b.period,k)}</span><small>${esc(b.scope||b.note||'')}${b.enroll?' Enrollment required.':''}${b.until?' Through '+esc(b.until)+'.':''} ${resetTxt(b.period,k)}</small></span></label></li>`}).join('')}</ul>${hasAnniv(k)?`<div style="margin:0 0 10px">${annivSelect(k)}</div>`:''}</details>`;
 }
 function benMatches(m,c){
  const out=[];
@@ -565,7 +575,7 @@ function renderPerks(m,c){
  el.hidden=false;
  el.innerHTML=`<h2>Credits you can use here</h2><ul>${ms.map(x=>{const{k,b,how,used}=x;
   const cond=how==='portal'?`If booked through ${CH[b.match.channel]}. `:'';
-  return`<li class="${used?'done':''}"><span class="pa">${money(bAmt(b))}</span><span class="pt"><b>${esc(cname(k))}</b> · ${esc(b.name)} · ${plabel(b.period)}<small>${cond}${esc(b.scope||b.note||'')}${b.enroll?' Enrollment required.':''}</small></span><span class="st ${used?'us':'un'}">${used?'Used':'Unused'}</span><button data-benbtn="${k.id}|${b.id}">${used?'Mark unused':'Mark used'}</button></li>`}).join('')}</ul>`;
+  return`<li class="${used?'done':''}"><span class="pa">${money(bAmt(b))}</span><span class="pt"><b>${esc(cname(k))}</b> · ${esc(b.name)} · ${plabel(b.period,k)}<small>${cond}${esc(b.scope||b.note||'')}${b.enroll?' Enrollment required.':''}</small></span><span class="st ${used?'us':'un'}">${used?'Used':'Unused'}</span><button data-benbtn="${k.id}|${b.id}">${used?'Mark unused':'Mark used'}</button></li>`}).join('')}</ul>`;
 }
 function renderWallet(){
  const held=CARDS.filter(k=>S.wallet.includes(k.id));
@@ -579,7 +589,7 @@ function renderWallet(){
 function renderSetup(){
  const k=CARDS.find(x=>x.id===S.setup);if(!k){S.setup=null;return false}
  const bs=k.ben.filter(bActive);
- $('plist').innerHTML=`<div class="setup"><p style="margin:4px 0 2px;font-weight:600">${esc(cname(k))} added. Have you already used any of its credits?</p><p class="small mute" style="margin:0 0 8px">Tick the ones you've used for the current period. You can change these later in your wallet.</p><div class="ben" style="border:0;padding:0"><ul>${bs.map(b=>`<li><label><input type="checkbox" data-setup="${b.id}" ${bUsed(k,b)?'checked':''}><span><b>${money(bAmt(b))}</b> ${esc(b.name)} <span class="mute">· ${plabel(b.period)}</span><small>${esc(b.scope||b.note||'')}</small></span></label></li>`).join('')}</ul></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-setupdone="save">Save</button><button class="btn ghost" data-setupdone="skip">None used yet</button></div></div>`;
+ $('plist').innerHTML=`<div class="setup"><p style="margin:4px 0 2px;font-weight:600">${esc(cname(k))} added. Have you already used any of its credits?</p><p class="small mute" style="margin:0 0 8px">Tick the ones you've used for the current period. You can change these later in your wallet.</p><div class="ben" style="border:0;padding:0"><ul>${bs.map(b=>`<li><label><input type="checkbox" data-setup="${b.id}" ${bUsed(k,b)?'checked':''}><span><b>${money(bAmt(b))}</b> ${esc(b.name)} <span class="mute">· ${plabel(b.period,k)}</span><small>${esc(b.scope||b.note||'')}</small></span></label></li>`).join('')}</ul>${hasAnniv(k)?`<div style="margin:0 0 10px">${annivSelect(k)}</div>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-setupdone="save">Save</button><button class="btn ghost" data-setupdone="skip">None used yet</button></div></div>`;
  return true;
 }
 function renderPicker(){
@@ -684,7 +694,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='moreBtn'){S.more=!S.more;render()}
  else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus();else $('addBtn').focus()}
  else if(b.dataset.add){const id=b.dataset.add,k=CARDS.find(x=>x.id===id);if(!S.wallet.includes(id)){S.wallet=[...S.wallet,id];save('wallet',S.wallet)}if(k&&k.ben.some(bActive))S.setup=id;renderWallet();renderCtx();render();if(S.setup){const f=$('plist').querySelector('input');if(f)f.focus()}}
- else if(b.dataset.setupdone!==undefined){const k=CARDS.find(x=>x.id===S.setup);if(k&&b.dataset.setupdone==='save'){for(const el of $('plist').querySelectorAll('input[data-setup]')){const bn=k.ben.find(x=>x.id===el.dataset.setup);if(!bn)continue;const key=bKey(k,bn);if(el.checked)S.used[key]=true;else delete S.used[key]}save('used',S.used);S.openBen.add(k.id)}S.setup=null;renderWallet();render()}
+ else if(b.dataset.setupdone!==undefined){const k=CARDS.find(x=>x.id===S.setup);if(k&&b.dataset.setupdone==='save'){const sel=$('plist').querySelector('select[data-anniv]');if(sel)setAnniv(k.id,sel.value);for(const el of $('plist').querySelectorAll('input[data-setup]')){const bn=k.ben.find(x=>x.id===el.dataset.setup);if(!bn)continue;const key=bKey(k,bn);if(el.checked)S.used[key]=true;else delete S.used[key]}save('used',S.used);S.openBen.add(k.id)}S.setup=null;renderWallet();render()}
  else if(b.dataset.rm){S.wallet=S.wallet.filter(x=>x!==b.dataset.rm);save('wallet',S.wallet);renderWallet();renderCtx();render()}
  else if(b.dataset.act){const k=b.dataset.act+':'+QK;if(b.dataset.v)S.act[k]=b.dataset.v;else delete S.act[k];save('act2',S.act);renderWallet();render()}
  else if(b.dataset.m){pickMerchant(b.dataset.m)}
@@ -695,6 +705,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='online'){S.online=e.target.checked;render()}
  if(e.target.id==='night'){S.night=e.target.checked;render()}
+ if(e.target.dataset&&e.target.dataset.anniv&&!S.setup){setAnniv(e.target.dataset.anniv,e.target.value);renderWallet();render()}
  if(e.target.dataset&&e.target.dataset.ben){const[a,b]=e.target.dataset.ben.split('|');toggleBen(a,b)}
  if(e.target.id==='portal'){S.portal=e.target.checked;save('portal',S.portal);render()}
 });
@@ -726,7 +737,7 @@ function boot(d){
  connectCloud();
 }
 function setSync(t){const el=$('sync');if(el)el.textContent=t}
-function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,used:{...S.used},updatedAt:Date.now()}}
+function prefsDoc(){return{wallet:[...S.wallet],vals:{...S.vals},act2:{...S.act},man:JSON.parse(JSON.stringify(S.man)),portal:!!S.portal,used:{...S.used},anniv:{...S.anniv},updatedAt:Date.now()}}
 function scheduleCloud(){
  if(!cloud)return;
  clearTimeout(cloudTimer);setSync('Saving to your Claude account…');
@@ -741,8 +752,9 @@ function applyPrefs(p){
  if(p.act2&&typeof p.act2==='object'){S.act={};for(const[k,v]of Object.entries(p.act2))if(v==='yes'||v==='no')S.act[String(k)]=v}
  if(p.man&&typeof p.man==='object'){S.man={};for(const[k,v]of Object.entries(p.man))if(ids.has(k)&&Array.isArray(v))S.man[k]=v.filter(c=>cats.has(c))}
  if(typeof p.portal==='boolean')S.portal=p.portal;
+ if(p.anniv&&typeof p.anniv==='object'){S.anniv={};for(const[k,v]of Object.entries(p.anniv))if(ids.has(k)&&Number.isInteger(v)&&v>=1&&v<=12)S.anniv[k]=v}
  if(p.used&&typeof p.used==='object'){S.used={};for(const[k,v]of Object.entries(p.used))if(v===true&&k.length<90)S.used[k]=true}
- try{localStorage.setItem('cw-wallet',JSON.stringify(S.wallet));localStorage.setItem('cw-vals',JSON.stringify(S.vals));localStorage.setItem('cw-act2',JSON.stringify(S.act));localStorage.setItem('cw-man',JSON.stringify(S.man));localStorage.setItem('cw-portal',JSON.stringify(S.portal));localStorage.setItem('cw-used',JSON.stringify(S.used))}catch(e){}
+ try{localStorage.setItem('cw-wallet',JSON.stringify(S.wallet));localStorage.setItem('cw-vals',JSON.stringify(S.vals));localStorage.setItem('cw-act2',JSON.stringify(S.act));localStorage.setItem('cw-man',JSON.stringify(S.man));localStorage.setItem('cw-portal',JSON.stringify(S.portal));localStorage.setItem('cw-used',JSON.stringify(S.used));localStorage.setItem('cw-anniv',JSON.stringify(S.anniv))}catch(e){}
  renderWallet();renderCtx();renderSettings();render();
 }
 async function connectCloud(){
