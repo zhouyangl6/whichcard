@@ -94,9 +94,6 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
 #remind:empty{display:none}#remind{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:var(--field);color:var(--fink);font-size:14px}
 </style>
 <style>
-.wsum{display:none;width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:8px 14px;text-align:left;font-size:15px;align-items:center;justify-content:space-between;gap:10px}
-.wsum b{font-family:"Space Grotesk",sans-serif}
-@media(max-width:900px){.wsum{display:flex}.wallet.collapsed .wbody{display:none}.wallet.collapsed{padding:10px}}
 .wtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 6px}
 .wtabs button{flex:none;min-height:40px;padding:6px 14px;border:0;border-bottom:2px solid transparent;background:none;font-weight:600;color:var(--mute);font-size:15px}
 .wtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
@@ -120,7 +117,6 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;font-size:
 .clist li.used .t{text-decoration:line-through;color:var(--mute)}
 .linkb2{border:0;background:none;padding:0;font-size:12.5px;text-decoration:underline;color:inherit;cursor:pointer}
 </style>
-  <button class="wsum" id="wsum" aria-expanded="false" aria-controls="wbody"></button>
   <div class="wbody" id="wbody">
   <div class="wh"><h2>Your wallet</h2><button class="btn" id="addBtn" aria-expanded="false" aria-controls="picker">+ Add card</button></div>
   <div id="picker" hidden>
@@ -547,7 +543,7 @@ const SYNC=['wallet','vals','act2','man','portal','used','anniv'];
 let cloud=null,cloudTimer=null,cloudBusy=Promise.resolve();
 const hadLocal=(()=>{try{return localStorage.getItem('cw-wallet')!==null}catch(e){return false}})();
 const save=(k,v)=>{try{localStorage.setItem('cw-'+k,JSON.stringify(v))}catch(e){};if(SYNC.includes(k))scheduleCloud()};
-const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),anniv:load('anniv',{}),setup:null,wtab:'cards',credFilter:'all',wOpen:false,openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'mcdonalds',cat:'dining',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
+const S={wallet:load('wallet',[]),vals:load('vals',{ur:1.7,mr:1.7,ty:1.6,c1:1.7}),man:load('man',{}),used:load('used',{}),anniv:load('anniv',{}),setup:null,wtab:'cards',credFilter:'all',openBen:new Set(),portal:load('portal',true),act:load('act2',{}),pq:'',pick:false,mode:'m',mid:'mcdonalds',cat:'dining',ch:'direct',online:false,night:citiNightNow(),amt:100,more:false,search:'',open:false,hits:[],hi:0};
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+n.toFixed(2);
 const xs=x=>(Number.isInteger(x)?x:x.toFixed(1))+'x';
@@ -634,10 +630,6 @@ function renderWallet(){
  const cc=$('credCnt');cc.hidden=!unTot;cc.textContent=unTot;
  if(S.wtab==='credits')renderCredits(held);
  // narrow-screen summary
- const shut=held.length>0&&!S.wOpen&&!S.pick&&!S.setup;
- const ws=$('wsum');ws.innerHTML=held.length?`<span><b>${held.length}</b> card${held.length>1?'s':''}${anyCred?` · <b>${unTot}</b> credit${unTot===1?'':'s'} unused`:''}</span><span class="small">${shut?'Edit':'Hide'}</span>`:'<span>Your wallet is empty</span><span class="small">Add cards</span>';
- ws.setAttribute('aria-expanded',!shut);
- $('wpanel').classList.toggle('collapsed',shut);
  const pend=held.filter(k=>k.rot&&ast(k.id)!=='yes');
  $('remind').innerHTML=pend.length?pend.map(k=>ast(k.id)==='no'?`<b>${cname(k)}:</b> ${qlab} categories not activated, so the 5% isn't counted.`:`<b>${cname(k)}:</b> have you activated the ${qlab} 5% categories? Confirm in your wallet.`).join('<br>'):'';
 }
@@ -764,7 +756,6 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='tabCards'||b.id==='tabCred'){S.wtab=b.id==='tabCards'?'cards':'credits';renderWallet()}
  else if(b.dataset.credfilter){S.credFilter=b.dataset.credfilter;S.wtab='credits';renderWallet()}
- else if(b.id==='wsum'){S.wOpen=!S.wOpen;renderWallet()}
  else if(b.dataset.benbtn){const[x,y]=b.dataset.benbtn.split('|');toggleBen(x,y)}
  else if(b.id==='moreBtn'){S.more=!S.more;render()}
  else if(b.id==='addBtn'||b.id==='pdone'){S.setup=null;S.plScroll=0;S.pick=b.id==='addBtn'?!S.pick:false;renderWallet();if(S.pick)$('pq').focus({preventScroll:true});else $('addBtn').focus({preventScroll:true})}

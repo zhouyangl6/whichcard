@@ -66,7 +66,8 @@ setTimeout(() => {
   const n = data.cards.find(c => c.id === 'plat').benefits.length;
   ok(sum === `${n} unused`, `Platinum badge says ${n} unused: "${sum}"`);
   const tot = Number(d.getElementById('credCnt').textContent);
-  ok(tot > 0 && /unused/.test(d.getElementById('wsum').textContent), 'Credits tab count and narrow-screen summary show unused credits');
+  ok(tot > 0, 'Credits tab shows the unused count');
+  ok(!d.getElementById('wsum'), 'no folded wallet summary bar');
   // 4b) Credits tab: groups and filter
   d.querySelector('#wallet [data-credfilter="plat"]').click();
   ok(!d.getElementById('credits').hidden && d.querySelector('.cfil [data-credfilter="plat"][aria-pressed="true"]'), 'card badge opens the Credits tab filtered to that card');
